@@ -12,6 +12,7 @@ class Locale
 {
     public static $translation_preloaded = [
         'fa-IR' => ['days' => 'روز', 'hours' => 'ساعت', 'minutes' => 'دقیقه'],
+        'pt-BR' => ['days' => 'dias', 'hours' => 'horas', 'minutes' => 'minutos'],
         'en-US' => ['days' => 'day(s)', 'hours' => 'hour(s)', 'minutes' => 'min(s)'],
         'ar-AE' => ['days' => 'الأيام', 'hours' => 'ساعات', 'minutes' => 'الدقائق'],
         'el-GR' => ['days' => 'ημέρα(ες)', 'hours' => 'ώρα(ες)', 'minutes' => 'λεπτό(α)'],

@@ -58,10 +58,10 @@ class DB
                 $this->details[1],
                 $this->details[2],
                 $this->details[3],
-                3306,
+                (int)(getenv('TRAVIAN_MYSQL_PORT') ?: 3306),
                 NULL);
         } else {
-            $this->real_connect($this->details[0], $this->details[1], $this->details[2], $this->details[3], 3306, NULL);
+            $this->real_connect($this->details[0], $this->details[1], $this->details[2], $this->details[3], (int)(getenv('TRAVIAN_MYSQL_PORT') ?: 3306), NULL);
         }
         if ($this->mysqli->connect_error) {
             trigger_error("Failed to connect to mysql server thought socket.");
@@ -89,10 +89,10 @@ class DB
                 $this->details[1],
                 $this->details[2],
                 $this->details[3],
-                3306,
+                (int)(getenv('TRAVIAN_MYSQL_PORT') ?: 3306),
                 NULL);
         } else {
-            $this->real_connect($this->details[0], $this->details[1], $this->details[2], $this->details[3], 3306, NULL);
+            $this->real_connect($this->details[0], $this->details[1], $this->details[2], $this->details[3], (int)(getenv('TRAVIAN_MYSQL_PORT') ?: 3306), NULL);
         }
         if ($this->mysqli->connect_error) {
             trigger_error("Failed to connect to mysql server thought socket.");

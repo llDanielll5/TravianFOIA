@@ -612,11 +612,13 @@ function is_lowres()
 
 function get_gpack_cdn_base_url()
 {
+    if (defined("LOCAL_GAME")) return "/gpack/";
     return '//gpack' . '.' . WebService::getRealDomain();
 }
 
 function get_gpack_cdn_base_url_with_protocol()
 {
+    if (defined("LOCAL_GAME")) return rtrim(getenv("TRAVIAN_URL"), "/") . "/gpack/";
     return 'http://gpack' . '.' . WebService::getRealDomain();
 }
 

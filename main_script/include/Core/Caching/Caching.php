@@ -25,12 +25,13 @@ class Caching
         global $globalConfig;
         $config = Config::getInstance();
         if (!(self::$instance instanceof Redis)) {
+            if (defined("LOCAL_GAME") && $key === null) { $key = "travian:local:" . getWorldUniqueId() . ":"; }
             if(is_null($key)){
                 $key = trim(getWorldUniqueId() . explode(".", $config->settings->indexUrl)[1] . ':');
             }
             try {
                 $redis = new Redis();
-                $redis->connect("127.0.0.1");
+                $redis->connect("127.0.0.1", (int)(getenv("TRAVIAN_REDIS_PORT") ?: 6379));
                 $redis->setOption(Redis::OPT_PREFIX, $key);
                 self::$instance = $redis;
             } catch (\Exception $e) {

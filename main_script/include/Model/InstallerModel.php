@@ -1511,11 +1511,11 @@ class InstallerModel
         }
     }
 
-    public function finalize($password)
+    public function finalize($password, $supportCreated = false)
     {
         $db = DB::getInstance();
         $register = new RegisterModel();
-        $register->addUser("Support", sha1($password), '', 0, 0, TRUE, false, true);
+        if (!$supportCreated) $register->addUser("Support", sha1($password), '', 0, 0, TRUE, false, true);
         $random_multihunter_password = substr(sha1(get_random_string(12)), 0, 12);
         $natar_kid = Formulas::xy2kid(0, 0);
 

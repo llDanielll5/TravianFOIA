@@ -155,6 +155,7 @@ if (isset($pages[$page])) {
 } else {
     switch ($page) {
         default:
+            if (defined('LOCAL_GAME')) { header('Location: /home'); exit; }
             $dispatcher = new Dispatcher();
             $dispatcher->dispatch($pages['404.php']);
             break;

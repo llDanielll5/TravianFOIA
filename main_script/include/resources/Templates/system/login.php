@@ -15,6 +15,7 @@
     });
 </script>
 <div class="outerLoginBox <?=$vars['captcha'] ? 'withCaptcha' : ''; ?>">
+    <?php if (defined("LOCAL_GAME")): ?><img src="/img/foia-logo.png" alt="Travian Foia" width="240" style="max-width:100%;height:auto"><?php endif; ?>
     <h2><?=$vars['WelcomeText']; ?></h2>
     <noscript>
         <div class="noJavaScript"><?=T("Login", "noJavascript"); ?></div>

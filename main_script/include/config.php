@@ -793,4 +793,7 @@ $config = (object)[
     'fakeUsersCountryCodes' => [],
     'fakeUsersCount'        => 0,
 ];
+if (defined("LOCAL_GAME")) {
+    $config->settings->availableLanguages->br = (object)["title"=>"Português (Brasil)", "direction"=>"LTR", "ForumUrl"=>"", "AnswersUrl"=>"", "name"=>"Português (Brasil)", "locale"=>"pt-BR", "country"=>"br"];
+}
 return $config;

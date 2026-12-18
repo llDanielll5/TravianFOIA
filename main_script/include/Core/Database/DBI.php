@@ -36,6 +36,7 @@ class DBI
 
         $this->conn = $conn;
         $dsn = sprintf('mysql:host=%s;dbname=%s;charset=%s', $hostname, $database, $charset);
+        if (getenv("TRAVIAN_MYSQL_PORT")) { $dsn .= ";port=" . (int)getenv("TRAVIAN_MYSQL_PORT"); }
         $this->pdo = new PDO($dsn, $username, $password, $opt);
     }
 

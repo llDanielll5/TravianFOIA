@@ -51,7 +51,7 @@ class Session
 
     public function populateData()
     {
-        if($this->isValid()){
+        if ($this->isValid() && $this->getPlayerId() !== 0) {
             $this->village = Village::getInstance();
             $this->hero = SessionHero::getInstance();
         }

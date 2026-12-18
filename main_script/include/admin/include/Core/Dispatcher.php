@@ -98,6 +98,9 @@ class Dispatcher
                 $this->addMenu($this->data['gameWorldUrl'], 'Server Homepage');
             }
             $this->addMenu('admin.php', 'Control Panel Home');
+            if (defined('LOCAL_GAME') && (int)$session->getPlayerId() === 0) {
+                $this->addMenu('admin.php?action=foia', '<b>Mundo e Gold</b>');
+            }
             if ($session->getAdminUid() > 0) {
                 $this->addMenu(FALSE, FALSE);
                 $this->addMenu($this->data['gameWorldUrl'] . 'dorf1.php', 'Return to server');
