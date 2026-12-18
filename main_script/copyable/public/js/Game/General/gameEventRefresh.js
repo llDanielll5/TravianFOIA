@@ -1,15 +1,18 @@
 (() => {
-    const queue = document.querySelector('[data-building-server-time]');
-    const order = queue?.querySelector('[data-building-completion]');
-    if (!order) return;
+    const events = Array.from(document.querySelectorAll('[data-event-due]'));
+    if (!events.length) return;
+    const order = events.reduce((first, event) =>
+        Number(event.dataset.eventDelay) < Number(first.dataset.eventDelay) ? event : first
+    );
 
     const page = new URL(window.location.href);
-    for (const action of ['a', 'b', 'c', 'd', 'id', 'ok']) {
+    const actions = page.pathname.endsWith('/build.php') ? ['a', 'c', 't', 'free'] : ['a', 'b', 'c', 'd', 'id', 'ok'];
+    for (const action of actions) {
         page.searchParams.delete(action);
     }
 
-    const { buildingOrder, buildingCompletion } = order.dataset;
-    const remaining = (Number(buildingCompletion) - Number(queue.dataset.buildingServerTime)) * 1000;
+    const { eventId, eventDue, eventDelay } = order.dataset;
+    const remaining = Number(eventDelay) * 1000;
     const deadline = performance.now() + Math.max(remaining, 0);
     const retryDelay = 3000;
     let attempts = 0;
@@ -31,7 +34,7 @@
             if (response.ok && !response.redirected) {
                 const updated = new DOMParser().parseFromString(await response.text(), 'text/html');
                 const sameOrder = updated.querySelector(
-                    `[data-building-order="${buildingOrder}"][data-building-completion="${buildingCompletion}"]`
+                    `[data-event-id="${eventId}"][data-event-due="${eventDue}"]`
                 );
                 if (!sameOrder) {
                     window.location.replace(page);

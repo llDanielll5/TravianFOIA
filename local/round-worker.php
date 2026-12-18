@@ -1,11 +1,14 @@
 <?php
 if (PHP_SAPI !== 'cli') exit(1);
-if (($argv[1] ?? null) === '--buildings') {
+if (($argv[1] ?? null) === '--game-events') {
     require __DIR__ . '/env.php';
     require dirname(__DIR__) . '/main_script/include/bootstrap.php';
     if ($config->dynamic->installed && $config->dynamic->automationState
         && !$config->dynamic->finishStatusSet && $config->game->start_time <= time()) {
-        Core\Automation::getInstance()->buildComplete();
+        $automation = Core\Automation::getInstance();
+        $automation->buildComplete();
+        $automation->attackMovementComplete();
+        $automation->otherMovementComplete();
     }
     exit;
 }
@@ -28,16 +31,17 @@ while (true) {
         } finally { flock($lock,LOCK_UN); fclose($lock); }
     } elseif (in_array($world['status'], ['ativo', 'agendado', 'falha'], true)) {
         $due = $db->query("SELECT EXISTS(SELECT 1 FROM travian_local_world.building_upgrade WHERE commence <= UNIX_TIMESTAMP())
-            OR EXISTS(SELECT 1 FROM travian_local_world.demolition WHERE end_time <= UNIX_TIMESTAMP())")->fetchColumn();
+            OR EXISTS(SELECT 1 FROM travian_local_world.demolition WHERE end_time <= UNIX_TIMESTAMP())
+            OR EXISTS(SELECT 1 FROM travian_local_world.movement WHERE end_time <= UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3)) * 1000)")->fetchColumn();
         if ($due) {
             // Load the current world's configuration anew after each round change.
             $command = [PHP_BINARY, '-n', '-d', 'extension_dir=' . dirname(PHP_BINARY) . '/ext',
                 '-d', 'extension=pdo_mysql', '-d', 'extension=mysqli', '-d', 'extension=redis',
-                '-d', 'extension=mbstring', __FILE__, '--buildings'];
-            $log = $folder . '/building-worker.log';
+                '-d', 'extension=mbstring', __FILE__, '--game-events'];
+            $log = $folder . '/game-event-worker.log';
             $process = proc_open($command, [0 => ['file', 'NUL', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes);
             if (!$process || proc_close($process) !== 0) {
-                file_put_contents($log, date('c') . ' Falha ao processar construções.' . PHP_EOL, FILE_APPEND);
+                file_put_contents($log, date('c') . ' Falha ao processar eventos do jogo.' . PHP_EOL, FILE_APPEND);
             }
         }
     }

@@ -116,33 +116,45 @@ class Automation
         $db = DB::getInstance();
         mt_srand(make_seed());
         while ($row = $movements->fetch_assoc()) {
-            $db->query("DELETE FROM movement WHERE id={$row['id']}");
-            if (!$db->affectedRows()) {
-                continue;
+            $transaction = defined('LOCAL_GAME') && LOCAL_GAME;
+            if ($transaction) $db->begin_transaction();
+            try {
+                $db->query("DELETE FROM movement WHERE id={$row['id']}");
+                if ($db->affectedRows() > 0) {
+                    $this->resolveMovement($row);
+                }
+                if ($transaction) $db->commit();
+            } catch (\Throwable $error) {
+                if ($transaction) $db->rollback();
+                throw $error;
             }
-            if ($row['mode'] == 1) {
-                new ReturnProcessor($row);
-                continue;
-            }
-            switch ($row['attack_type']) {
-                case MovementsModel::ATTACKTYPE_EVASION:
-                    new EvasionProcessor($row);
-                    break;
-                case MovementsModel::ATTACKTYPE_REINFORCEMENT:
-                    new ReinforcementProcessor($row);
-                    break;
-                case MovementsModel::ATTACKTYPE_NORMAL:
-                case MovementsModel::ATTACKTYPE_RAID:
-                case MovementsModel::ATTACKTYPE_SPY:
-                    new BattleModel($row);
-                    break;
-                case MovementsModel::ATTACKTYPE_ADVENTURE:
-                    new AdventureProcessor($row);
-                    break;
-                case MovementsModel::ATTACKTYPE_SETTLERS:
-                    new SettlersProcessor($row);
-                    break;
-            }
+        }
+    }
+
+    private function resolveMovement($row)
+    {
+        if ($row['mode'] == 1) {
+            new ReturnProcessor($row);
+            return;
+        }
+        switch ($row['attack_type']) {
+            case MovementsModel::ATTACKTYPE_EVASION:
+                new EvasionProcessor($row);
+                break;
+            case MovementsModel::ATTACKTYPE_REINFORCEMENT:
+                new ReinforcementProcessor($row);
+                break;
+            case MovementsModel::ATTACKTYPE_NORMAL:
+            case MovementsModel::ATTACKTYPE_RAID:
+            case MovementsModel::ATTACKTYPE_SPY:
+                new BattleModel($row);
+                break;
+            case MovementsModel::ATTACKTYPE_ADVENTURE:
+                new AdventureProcessor($row);
+                break;
+            case MovementsModel::ATTACKTYPE_SETTLERS:
+                new SettlersProcessor($row);
+                break;
         }
     }
 

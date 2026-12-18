@@ -877,6 +877,7 @@ HTML;
                 "type" => "Arrival",
                 "ArrivalTime" => $row['end_time_seconds'],
                 "countDown" => TRUE,
+                "movementId" => $row['id'],
             ];
             switch ($mode) {
                 case 'inReturn':
@@ -1041,6 +1042,7 @@ HTML;
                 "type" => "Arrival",
                 "ArrivalTime" => $row['end_time_seconds'],
                 "countDown" => TRUE,
+                "movementId" => $row['id'],
                 "taskId" => $row['id'],
                 "abort" => $row['attack_type'] == MovementsModel::ATTACKTYPE_EVASION || $canAbort
             ];

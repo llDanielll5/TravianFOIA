@@ -11,7 +11,6 @@ use Game\Hero\HeroHelper;
 use Game\NoticeHelper;
 use Game\ResourcesHelper;
 use Game\SpeedCalculator;
-use Model\AdventureModel;
 use Model\ArtefactsModel;
 use Model\AuctionModel;
 use Model\DailyQuestModel;
@@ -32,19 +31,14 @@ class AdventureProcessor
         if ($owner === false) {
             return;
         }
-        $m = new AdventureModel();
-        if (!$m->checkForAdventure($owner, $row['to_kid'])) {
-            $this->returnHero($owner, $row);
-            return;
-        }
         $config = Config::getInstance();
-        (new DailyQuestModel())->setQuestAsCompleted($owner, 1);
-        $stmt = $db->query("SELECT dif, id FROM adventure WHERE uid=$owner AND end=0 AND kid={$row['to_kid']} AND time >" . time());
+        $stmt = $db->query("SELECT dif, id FROM adventure WHERE uid=$owner AND end=0 AND kid={$row['to_kid']} AND time >=" . $row['end_time_seconds']);
         if (!$stmt->num_rows) {
             $this->returnHero($owner, $row);
             return;
         }
         $adventureRow = $stmt->fetch_assoc();
+        (new DailyQuestModel())->setQuestAsCompleted($owner, 1);
         $db->query("UPDATE adventure SET end=1 WHERE id={$adventureRow['id']}");
         $diff = $adventureRow['dif'];
         $user = $db->query("SELECT name, success_adventures_hex, success_adventures_count, signupTime FROM users WHERE id=$owner")->fetch_assoc();

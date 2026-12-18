@@ -471,6 +471,7 @@ $currentPage = basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?
         </button>
     </div>
     <script src="js/mobile-game.js?v=night2"></script>
+    <script src="/js/Game/General/gameEventRefresh.js" defer></script>
 <?php endif; ?>
 <script type="text/javascript">
     <?php

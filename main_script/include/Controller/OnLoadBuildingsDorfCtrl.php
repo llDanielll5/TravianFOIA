@@ -38,7 +38,8 @@ class OnLoadBuildingsDorfCtrl extends AnyCtrl
                     $HTML .= '<ul>';
                     $firstFlag = FALSE;
                 }
-                $HTML .= '<li data-building-order="' . (int)$row['id'] . '" data-building-completion="' . (int)$row['commence'] . '">
+                $HTML .= '<li data-event-id="building-' . (int)$row['id'] . '" data-event-due="' . (int)$row['commence'] .
+                    '" data-event-delay="' . max(0, (int)$row['commence'] - time()) . '">
                 <a href="?d=' . $row['id'] . '&amp;a=0&amp;c=' . $session->getChecker() . '">
                     <img src="img/x.gif" class="del" title="' . T("Global", "General.cancel") . '" alt="' . T("Global",
                         "General.cancel") . '" />
@@ -120,7 +121,6 @@ HTML;
                 'buildings' => $HTML,
                 'finishNowButton' => $helper->finishNowButton(),
                 'buildsJson' => json_encode($json),
-                'serverTime' => time(),
             ];
         }
     }

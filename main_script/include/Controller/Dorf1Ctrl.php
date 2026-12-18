@@ -307,7 +307,7 @@ class Dorf1Ctrl extends GameCtrl
                 T("Dorf1", "movements.incomingAttacksToMe"),
                 "att3",
                 "a3",
-                getDifMilisecondsToSeconds($result['end_time']));
+                $result['end_time']);
         }
         $kid = $this->session->village->getKid();
         $result = $m->getIncomingAttacksToMe($kid);
@@ -316,7 +316,7 @@ class Dorf1Ctrl extends GameCtrl
             T("Dorf1", "movements.incomingAttacksToMe"),
             "att1",
             "a1",
-            getDifMilisecondsToSeconds($result['end_time']));
+            $result['end_time']);
         if (!is_null($oases)) {
             $result = $m->getIncomingReinforcementToMyOases($oases);
             $movements['inComingContent'] .= $this->getMovementHTML($result['count'],
@@ -324,50 +324,50 @@ class Dorf1Ctrl extends GameCtrl
                 T("Dorf1", "movements.incomingReinforcementsToMyOases"),
                 "def3",
                 "d3",
-                getDifMilisecondsToSeconds($result['end_time']));
+                $result['end_time']);
         }
         $result = $m->getIncomingReinforcementToMe($kid);
         $movements['inComingContent'] .= $this->getMovementHTML($result['count'],
-            T("Dorf1", "movements.reinforcement"),
+            T("Dorf1", "movements.reinforcementOrReturn"),
             T("Dorf1", "movements.incomingReinforcements"),
             "def1",
             "d1",
-            getDifMilisecondsToSeconds($result['end_time']));
+            $result['end_time']);
         $result = $m->getOutgoingAttacks($kid);
         $movements['outGoingContent'] .= $this->getMovementHTML($result['count'],
             T("Dorf1", "movements.attack"),
             T("Dorf1", "movements.outGoingAttacks"),
             "att2",
             "a2",
-            getDifMilisecondsToSeconds($result['end_time']));
+            $result['end_time']);
         $result = $m->getOutGoingReinforcements($kid);
         $movements['outGoingContent'] .= $this->getMovementHTML($result['count'],
             T("Dorf1", "movements.reinforcement"),
             T("Dorf1", "movements.outGoingReinforcements"),
             "def2",
             "d2",
-            getDifMilisecondsToSeconds($result['end_time']));
+            $result['end_time']);
         $result = $m->getOutgoingAdventure($kid);
         $movements['outGoingContent'] .= $this->getMovementHTML($result['count'],
             T("Dorf1", "movements.adventure"),
             T("Dorf1", "movements.outGoingAdventure"),
             "hero_on_adventure",
             "adventure",
-            getDifMilisecondsToSeconds($result['end_time']));
+            $result['end_time']);
         $result = $m->getOutgoingEvasion($kid);
         $movements['outGoingContent'] .= $this->getMovementHTML($result['count'],
             T("Dorf1", "movements.evasion"),
             T("Dorf1", "movements.outGoingEvasion"),
             "def2",
             "d2",
-            getDifMilisecondsToSeconds($result['end_time']));
+            $result['end_time']);
         $result = $m->getOutgoingSettlers($kid);
         $movements['outGoingContent'] .= $this->getMovementHTML($result['count'],
             T("Dorf1", "movements.settlers"),
             T("Dorf1", "movements.settlersOnTheWay"),
             "settlersOnTheWay",
             "settle",
-            getDifMilisecondsToSeconds($result['end_time']));
+            $result['end_time']);
         if (!empty($movements['outGoingContent'])) {
             $movements['numOutGoingTroops'] = 1;
         }
@@ -381,13 +381,14 @@ class Dorf1Ctrl extends GameCtrl
         }
     }
 
-    private function getMovementHTML($count, $shortTitle, $typTitle, $attackType, $movementType, $duration)
+    private function getMovementHTML($count, $shortTitle, $typTitle, $attackType, $movementType, $endTime)
     {
         if (!$count) {
             return FALSE;
         }
-        $seconds = $duration;
-        $duration = secondsToString($duration);
+        $endTime = (int)$endTime;
+        $seconds = max(0, getDifMilisecondsToSeconds($endTime));
+        $duration = secondsToString($seconds);
         $prefix = 'at';
         if ($attackType == 'settlersOnTheWay' || $attackType == "hero_on_adventure" || $attackType == "def2" || $attackType == "att2") {
             $prefix = 'tu';
@@ -395,7 +396,7 @@ class Dorf1Ctrl extends GameCtrl
         $hour = T('Dorf1', "movements.hour");
         $in = T('Dorf1', "movements.in");
         return <<<HTML
-<tr>
+<tr data-event-id="movement-{$movementType}" data-event-due="{$endTime}" data-event-delay="{$seconds}">
                         <td class="typ">
                             <a href="build.php?id=39&amp;tt=1#{$prefix}">
                                 <img class="{$attackType}" alt="{$typTitle}" title="{$typTitle}" src="img/x.gif">

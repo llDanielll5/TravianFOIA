@@ -965,6 +965,7 @@ $Definition['Dorf1']['movements']['in'] = 'in ';
 $Definition['Dorf1']['movements']['incomingAttacksToOases'] = 'Incoming attacks to my oasis';
 $Definition['Dorf1']['movements']['incomingAttacksToMe'] = 'Incoming attacks to me';
 $Definition['Dorf1']['movements']['reinforcement'] = 'Rein.';
+$Definition['Dorf1']['movements']['reinforcementOrReturn'] = 'Reinforcements / returning troops';
 $Definition['Dorf1']['movements']['incomingReinforcements'] = 'Incoming reinforcements';
 $Definition['Dorf1']['movements']['incomingReinforcementsToMyOases'] = 'Incoming reinforcements to my oasis';
 $Definition['Dorf1']['movements']['outGoingAttacks'] = 'Own attacks';

@@ -327,8 +327,11 @@ HTML;
                     $HTML .= '</td></tr>';
                     break;
                 case "Arrival":
-                    $remaining = $info['ArrivalTime'] - time();
-                    $HTML .= '<tr>';
+                    $remaining = max(0, $info['ArrivalTime'] - time());
+                    $HTML .= isset($info['movementId'])
+                        ? '<tr data-event-id="rally-' . (int)$info['movementId'] . '" data-event-due="' . (int)$info['ArrivalTime'] .
+                            '" data-event-delay="' . $remaining . '">'
+                        : '<tr>';
                     $HTML .= '<th>' . T("RallyPoint", "ArrivalIn") . '</th>';
                     $HTML .= '<td colspan="' . $size . '">';
                     $HTML .= '<div class="in">' . T("Global", "General.in") . "&nbsp;";
@@ -370,4 +373,4 @@ HTML;
         if (!is_numeric($x)) return $x;
         return number_format_x($x, $dec);
     }
-} 
+}
