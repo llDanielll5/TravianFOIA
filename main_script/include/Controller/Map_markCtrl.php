@@ -111,7 +111,7 @@ class Map_markCtrl extends AnyCtrl
             if ($zoomLevel <= 2) {
                 if ($row['x'] == MAP_SIZE) {
                     imagecopy($this->block,
-                        imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/rulers/east.png"),
+                        imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/rulers/east.png"),
                         $dst_x * $this->image_size,
                         $dst_y * $this->image_size,
                         0,
@@ -120,7 +120,7 @@ class Map_markCtrl extends AnyCtrl
                         $this->image_size);
                 } else if ($row['x'] == -MAP_SIZE) {
                     imagecopy($this->block,
-                        imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/rulers/west.png"),
+                        imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/rulers/west.png"),
                         $dst_x * $this->image_size,
                         $dst_y * $this->image_size,
                         0,
@@ -130,7 +130,7 @@ class Map_markCtrl extends AnyCtrl
                 }
                 if ($row['y'] == MAP_SIZE) {
                     imagecopy($this->block,
-                        imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/rulers/north.png"),
+                        imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/rulers/north.png"),
                         $dst_x * $this->image_size,
                         $dst_y * $this->image_size,
                         0,
@@ -139,7 +139,7 @@ class Map_markCtrl extends AnyCtrl
                         $this->image_size);
                 } else if ($row['y'] == -MAP_SIZE) {
                     imagecopy($this->block,
-                        imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/rulers/south.png"),
+                        imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/rulers/south.png"),
                         $dst_x * $this->image_size,
                         $dst_y * $this->image_size,
                         0,
@@ -157,7 +157,7 @@ class Map_markCtrl extends AnyCtrl
                 if ($uid) {
                     if ($uid == Session::getInstance()->getPlayerId()) {
                         imagecopy($this->block,
-                            imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/marks/own.png"),
+                            imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/marks/own.png"),
                             $dst_x * $this->image_size,
                             $dst_y * $this->image_size,
                             0,
@@ -169,7 +169,7 @@ class Map_markCtrl extends AnyCtrl
                     if ($aid !== false && $aid > 0 && $uid <> Session::getInstance()->getPlayerId()) {
                         if ($aid == Session::getInstance()->getAllianceId()) {
                             imagecopy($this->block,
-                                imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/marks/member.png"),
+                                imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/marks/member.png"),
                                 $dst_x * $this->image_size,
                                 $dst_y * $this->image_size,
                                 0,
@@ -181,7 +181,7 @@ class Map_markCtrl extends AnyCtrl
                             if ($type > 0) {
                                 if ($type == 1) {
                                     imagecopy($this->block,
-                                        imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/marks/conf.png"),
+                                        imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/marks/conf.png"),
                                         $dst_x * $this->image_size,
                                         $dst_y * $this->image_size,
                                         0,
@@ -190,7 +190,7 @@ class Map_markCtrl extends AnyCtrl
                                         $this->image_size);
                                 } else if ($type == 2) {
                                     imagecopy($this->block,
-                                        imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/marks/nap.png"),
+                                        imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/marks/nap.png"),
                                         $dst_x * $this->image_size,
                                         $dst_y * $this->image_size,
                                         0,
@@ -199,7 +199,7 @@ class Map_markCtrl extends AnyCtrl
                                         $this->image_size);
                                 } else {
                                     imagecopy($this->block,
-                                        imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/marks/war.png"),
+                                        imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/marks/war.png"),
                                         $dst_x * $this->image_size,
                                         $dst_y * $this->image_size,
                                         0,
@@ -223,7 +223,7 @@ class Map_markCtrl extends AnyCtrl
                         $color = $db->fetchScalar("SELECT color FROM mapflag WHERE ((targetId=$uid AND type=0) OR (targetId=$aid AND type=1)) AND (" . implode(" OR ", $cond) . ")");
                         if ($color) {
                             imagecopy($this->block,
-                                imagecreatefrompng("img/map/grid/{$this->image_size}x{$this->image_size}/border/border{$color}.png"),
+                                imagecreatefrompng(PUBLIC_PATH . "img/map/grid/{$this->image_size}x{$this->image_size}/border/border{$color}.png"),
                                 $dst_x * $this->image_size,
                                 $dst_y * $this->image_size,
                                 0,

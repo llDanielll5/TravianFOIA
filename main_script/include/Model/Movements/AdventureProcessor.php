@@ -532,7 +532,7 @@ class AdventureProcessor
         $db = DB::getInstance();
         $inventory = $db->query("SELECT * FROM inventory WHERE uid=$owner")->fetch_assoc();
         $artifact_effect = ArtefactsModel::getArtifactEffectByType($owner, $row['kid'], ArtefactsModel::ARTIFACT_INCREASE_SPEED);
-        $heroSpeed = (new HeroHelper())->calcTotalSpeed($row['race'], $inventory['horse'], $inventory['shoes']);
+        $heroSpeed = (new HeroHelper())->calcAdventureSpeed($row['race'], $inventory['horse'], $inventory['shoes']);
         $calc = new SpeedCalculator();
         $calc->setFrom($row['to_kid']);
         $calc->setTo($row['kid']);

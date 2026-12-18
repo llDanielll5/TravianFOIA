@@ -3,15 +3,18 @@
 use Core\Config;
 use Game\ExtraModules;
 
+$illustration = $vars['illustration'];
+$illustrationStyle = $illustration ? ' style="background-image:none;object-fit:contain"' : '';
+
 ?>
 <?php if ($vars['isNew']): ?>
     <div class="build_desc">
         <a class="build_logo"
            onclick="return Travian.Game.iPopup(<?= $vars['itemId']; ?>, 4, 'gid');"
            href="#">
-            <img class="build_logo big white g<?= $vars['itemId']; ?>"
+            <img class="build_logo big white g<?= $vars['itemId']; ?>"<?= $illustrationStyle; ?>
                  alt="<?= T("Buildings", $vars['itemId'] . '.title'); ?>"
-                 src="img/x.gif"/>
+                 src="<?= $illustration ?? 'img/x.gif'; ?>"/>
         </a>
         <?= T("Buildings", $vars['itemId'] . '.desc'); ?>
     </div>
@@ -114,9 +117,9 @@ use Game\ExtraModules;
         <div class="roundedCornersBox big headlineOnly">
             <div class="stickyImage">
                 <a class="build_logo" onclick="return Travian.Game.iPopup(<?= $vars['itemId']; ?>, 4);" href="#">
-                    <img class="build_logo big black g<?= $vars['itemId']; ?>"
+                    <img class="build_logo big black g<?= $vars['itemId']; ?>"<?= $illustrationStyle; ?>
                          title="<?= T("Buildings", $vars['itemId'] . '.title'); ?>"
-                         alt="<?= T("Buildings", $vars['itemId'] . '.title'); ?>" src="img/x.gif">
+                         alt="<?= T("Buildings", $vars['itemId'] . '.title'); ?>" src="<?= $illustration ?? 'img/x.gif'; ?>">
                 </a>
             </div>
             <div class="upgradeBuilding completed">
@@ -204,9 +207,9 @@ use Game\ExtraModules;
         <div class="roundedCornersBox big">
             <div class="stickyImage">
                 <a class="build_logo" onclick="return Travian.Game.iPopup(<?= $vars['itemId']; ?>, 4);" href="#">
-                    <img class="build_logo big black g<?= $vars['itemId']; ?>"
+                    <img class="build_logo big black g<?= $vars['itemId']; ?>"<?= $illustrationStyle; ?>
                          title="<?= T("Buildings", $vars['itemId'] . '.title'); ?>"
-                         alt="<?= T("Buildings", $vars['itemId'] . '.title'); ?>" src="img/x.gif">
+                         alt="<?= T("Buildings", $vars['itemId'] . '.title'); ?>" src="<?= $illustration ?? 'img/x.gif'; ?>">
                 </a>
             </div>
             <h4><?= T("Buildings", $vars['itemId'] . '.title'); ?></h4>

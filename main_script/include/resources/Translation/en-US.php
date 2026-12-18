@@ -6,6 +6,12 @@ use Model\Quest;
 
 global $Definition;
 
+$Definition['MobileGame'] = [
+    'information' => 'Information',
+    'villagesAndQuests' => 'Villages and quests',
+    'closePanel' => 'Close panel',
+];
+
 $Definition['403Error']['You cannot pass!'] = 'You cannot pass!';
 $Definition['403Error']['I am a servant of the Secret Order, wielder of the flame of 403, You cannot pass'] = 'I am a servant of the Secret Order, wielder of the flame of 403. You cannot pass.';
 //Academy
@@ -87,6 +93,7 @@ $Definition['activation'] = [
         3 => 'Ambiorix',
     ],
     "selectedRace" => "You chose the %s tribe %s From now on will be your advisor.",
+    "selectedTribe" => "You chose the %s tribe.",
     "changeVid" => "Change tribe",
     "submitSector" => "Select Starting Position",
     "sectorDescription" => 'Choose your village\'s starting location by clicking on the map.',
@@ -2747,6 +2754,8 @@ $Definition['map'] = [
     "loadingData" => "Loading...",
     "landscape" => "Landscape‎‭",
     "freeOasis" => "Unoccupied oasis",
+    "natureTroops" => "Nature troops",
+    "noNatureTroops" => "No troops in the oasis",
     "occupiedOasis" => "Occupied Oasis",
     "natarsVillage" => "Natar\\'s Village",
     "bounty" => "Bounty",

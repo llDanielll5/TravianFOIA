@@ -18,7 +18,7 @@
     </div>
     <?php else:?>
     <div class="heroStatusMessage <?=$vars['status'] == "101Regenerate" ? "header warning" : ($vars['status'] == 101 ? "header error" : "");?>">
-        <img alt="Held tot!" src="img/x.gif" class="heroStatus<?=$vars['status'];?>">
+        <img alt="" src="img/x.gif" class="heroStatus<?=$vars['status'];?>">
         <?=$vars['heroStatusMessage'];?></div>
 </div>
 <?php endif;?>

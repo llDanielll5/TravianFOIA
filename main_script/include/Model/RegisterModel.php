@@ -193,7 +193,8 @@ class RegisterModel
             1,
             0,
             0,
-            false
+            false,
+            $uid > 2 ? (Config::getInstance()->game->starterVillageResources ?? null) : null
         );
         if (!$result) return false;
         $db = DB::getInstance();
@@ -207,17 +208,20 @@ class RegisterModel
         $this->increaseUserPopCP($uid, $calculatedCPPOP['pop'], $calculatedCPPOP['cp']);
         $this->addAdventures($uid);
         ResourcesHelper::updateVillageResources($kid, false);
+        if (defined('LOCAL_GAME') && LOCAL_GAME && $uid > 2) {
+            (new ProgressTasks())->markStarter($kid, $uid);
+        }
         return true;
     }
 
-    private function _createVillage($uid, $race, $kid, $village_name, $capital, $expandedFrom, $isWW, $isArtifact)
+    private function _createVillage($uid, $race, $kid, $village_name, $capital, $expandedFrom, $isWW, $isArtifact, $startingResources = null)
     {
         $db = DB::getInstance();
         $db->query("UPDATE available_villages SET occupied=1 WHERE kid=$kid");
         CulturePointsHelper::updateUserCP($uid);
         $village_name = $db->real_escape_string(str_replace("'", '`', $village_name));
         $maxRes = 800 * getGame("storage_multiplier");
-        $minRes = ceil($maxRes * 0.9375);
+        $minRes = $startingResources ?? ceil($maxRes * 0.9375);
         $fieldType = $db->fetchScalar("SELECT fieldtype FROM wdata WHERE id=$kid");
         $row = vsprintf("'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s'",
             [

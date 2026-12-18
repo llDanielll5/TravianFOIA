@@ -76,6 +76,8 @@ class BuildCtrl extends GameCtrl
             }
         } else {
             $this->view->vars['titleInHeader'] = T("Buildings", "constructNewBuilding");
+            $this->view->vars['contentCssClass'] .= ' construction-catalog';
+            $this->view->vars['titleInContentBar'] = true;
         }
         $this->buildView = new PHPBatchView("build/main");
         $this->buildView->vars['selectedBuildingId'] = $field['item_id'];
@@ -166,6 +168,7 @@ class BuildCtrl extends GameCtrl
             }
             $x++;
         }
+        $hasAvailable = $x > 0;
         foreach ($newBuilds['available'] as $item_id => $build) {
             if ($village->isWW() && $item_id <> 40 && in_array($this->selectedBuildingIndex, [21, 26, 30, 31, 32, 99,])) {
                 continue;
@@ -179,7 +182,7 @@ class BuildCtrl extends GameCtrl
                 $content .= '<hr />';
             }
         }
-        if (sizeof($newBuilds['available']) === 0) {
+        if (!$hasAvailable) {
             $content .= '<div class="none">';
             $content .= T("Buildings", "no_building_available");
             $content .= "</div>";
@@ -238,11 +241,29 @@ class BuildCtrl extends GameCtrl
         return $newBuilds;
     }
 
+    private function getBuildingIllustration($itemId)
+    {
+        $tribe = [1 => 'roman', 2 => 'teuton', 3 => 'gaul', 6 => 'egyptian', 7 => 'hun'][$this->session->getRace()] ?? 'roman';
+        $illustrations = "img_ltr/g/upgradeView2019/buildingIllustrations/";
+        $assetRoot = dirname(__DIR__, 3) . '/sections/gpack/a17a8f72/mainPage/';
+        foreach (array_unique([$tribe, 'roman']) as $style) {
+            $path = $illustrations . "{$style}/g{$itemId}.png";
+            if (is_file($assetRoot . $path)) {
+                return get_gpack_cdn_mainPage_url() . $path;
+            }
+        }
+        return null;
+    }
+
     private function getBuildingWrapper($item_id, $build, $soon = FALSE)
     {
         $village = Village::getInstance();
         $goldHelper = new GoldHelper();
         $data = ["count" => 0, "itemId" => $item_id, "cost" => $build['cost'], "freeCrop" => $build['cu'], "npcButton" => $soon ? NULL : $goldHelper->getExchangeResourcesButtonByCost($build['cost']), "timeInString" => secondsToString(Formulas::buildingUpgradeTime($item_id, 1, $village->getMainBuildingLvl(), $village->isWW())), 'contractLink' => '',];
+        $data['illustration'] = $this->getBuildingIllustration($item_id);
+        [$data['population'], $data['culturePoints']] = Formulas::buildingCpPop($item_id, 0, 1);
+        $data['capacity'] = in_array($item_id, [38, 39], true) ? Formulas::bigStoreCAP(1)
+            : (in_array($item_id, [10, 11], true) ? Formulas::storeCAP(1) : null);
         $multi = Formulas::$data['buildings'][$item_id - 1];
         if (isset($multi['req']) && isset($multi['req']['multi']) && $multi['req']['multi'] == TRUE) {
             switch ($item_id) {
@@ -694,6 +715,7 @@ class BuildCtrl extends GameCtrl
         if (is_null($contract['contractLink'])) {
             $contract['contractLink'] = $this->getActionText();
         }
+        $contract['illustration'] = $this->getBuildingIllustration($contract['itemId']);
         $contract['isNew'] = !($village->getField($this->selectedBuildingIndex)['item_id'] <> 0);
         return PHPBatchView::render("build/buildingReadyWrapper", $contract);
     }
@@ -749,4 +771,4 @@ class BuildCtrl extends GameCtrl
             $contract['valueTable'] .= '<tr class="nextPossible"><th>' . T("Buildings", $item_id . ".next_prod") . ' ' . $nextLevel . ':</th><td><span class="number">' . number_format_x($value) . '</span> ' . T("Buildings", $item_id . ".unit") . '</td></tr>';
         }
     }
-} 
+}

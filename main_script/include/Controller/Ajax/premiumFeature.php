@@ -494,6 +494,9 @@ class premiumFeature extends AjaxBase
     private function buyBuildings($featureKey)
     {
         $config = Config::getInstance();
+        if (!$config->extraSettings->buyBuildings['enabled']) {
+            return;
+        }
         $village = Village::getInstance();
         $packageId = preg_replace('/buyBuildings/', '', $featureKey);
        

@@ -55,6 +55,7 @@ class Dorf2Ctrl extends GameCtrl
         }
         $this->view->vars['content'] = PHPBatchView::render('dorf2/main2', [
             'isWW' => $village->isWW(),
+            'buildingTribe' => [1 => 'roman', 2 => 'teuton', 3 => 'gaul', 6 => 'egyptian', 7 => 'hun'][$this->session->getRace()] ?? 'roman',
             'levelsActive' => PreferencesHelper::getPreference("t4level") == 1,
             'onLoadBuildings' => Dispatcher::getInstance()->dispatch("onLoadBuildingsDorfCtrl", FALSE),
             "maps" => $maps
@@ -125,11 +126,7 @@ class Dorf2Ctrl extends GameCtrl
             }
             return "iso";
         }
-        $res = 'g' . $village->getField($k)['item_id'] . ($village->isWW() && $k == 39 ? "e_ww" : '');
-        if ($village->getField($k)['level'] == 0) {
-            $res .= 'b';
-        }
-        return $res;
+        return 'g' . $village->getField($k)['item_id'] . ($village->isWW() && $k == 39 ? 'e_ww' : '');
     }
 
     public function getBuildingConstruction($i)

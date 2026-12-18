@@ -77,7 +77,7 @@ class calculateDurationsForAdventure extends AjaxBase
         }
         $calc = new SpeedCalculator();
         $calc->setFrom($kid);
-        $calc->setMinSpeed($helper->calcTotalSpeed(Session::getInstance()->getRace(),
+        $calc->setMinSpeed($helper->calcAdventureSpeed(Session::getInstance()->getRace(),
             $inventory['horse'],
             $inventory['shoes']));
         $calc->setLeftHand($inventory['leftHand']);

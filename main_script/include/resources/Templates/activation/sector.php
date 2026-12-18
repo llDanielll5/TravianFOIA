@@ -1,3 +1,6 @@
+<style>
+    #sector .boxes-contents { color: #29241b; }
+</style>
 <div id="sector">
     <form method="post" action="activate.php?page=sector">
         <div class="ffBug"></div>
@@ -44,7 +47,7 @@
                             <div class="center">
                                 <select name="sector">
                                     <option value="nw"><?=T("activation", "sector_nw");?></option>
-                                    <option value="ne"><?=T("activation", "sector_ne");?></option>
+                                    <option value="ne" selected><?=T("activation", "sector_ne");?></option>
                                     <option value="sw"><?=T("activation", "sector_sw");?></option>
                                     <option value="se"><?=T("activation", "sector_se");?></option>
                                 </select>
@@ -63,24 +66,6 @@
                                     <div class="button-content"><?=T("activation", "submitSector");?></div>
                                 </div>
                             </button>
-                            <script type="text/javascript">
-                                jQuery(function() {
-                                    if (jQuery('#submitSector')) {
-                                        jQuery('#submitSector').click(function (event) {
-                                            jQuery(window).trigger('buttonClicked', [this, {
-                                                "type": "submit",
-                                                "value": "<?=T("activation", "submitSector");?>",
-                                                "name": "s1",
-                                                "id": "submitSector",
-                                                "class": "green ",
-                                                "title": "",
-                                                "confirm": "",
-                                                "onclick": ""
-                                            }]);
-                                        });
-                                    }
-                                });
-                            </script>
                         </div>
                         <div class="clear"></div>
                     </div>
@@ -91,6 +76,21 @@
     </form>
 </div>
 <script type="text/javascript">
-    var sector = new Travian.Game.Sector('ne');
+    (() => {
+        const form = document.querySelector('#sector form');
+        const select = form.elements.sector;
+        const regions = form.querySelectorAll('.map .sector');
+
+        const updateMap = () => regions.forEach(region => {
+            region.querySelector('.highlight').classList.toggle('active', region.id === select.value);
+        });
+
+        regions.forEach(region => region.addEventListener('click', () => {
+            select.value = region.id;
+            updateMap();
+        }));
+        select.addEventListener('change', updateMap);
+        updateMap();
+    })();
 </script>
 <div class="clear"></div>

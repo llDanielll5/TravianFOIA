@@ -100,6 +100,9 @@ class BuildingAction
         }
         $master->updateCommence($kid, true);
         Map::popChangeMapUpdate($kid, $villageRow['pop'], $villageRow['pop'] + $pop);
+        if (defined('LOCAL_GAME') && LOCAL_GAME && $modifyPopCP && $villageRow['owner'] > 2) {
+            (new \Model\ProgressTasks())->recordBuildingProgress((int)$villageRow['owner'], (int)$kid);
+        }
         if (isset($finish)) {
             $m->finishTheGame(1);
         }

@@ -72,6 +72,9 @@ class TownhallCntrl extends AnyCtrl
                         if (Village::getInstance()->modifyResources($cost)) {
                             $celebration = time() + Formulas::celebrationTime($type == 2, $level);
                             $db->query("UPDATE vdata SET celebration=$celebration, type=$type WHERE kid=" . Village::getInstance()->getKid());
+                            if (defined('LOCAL_GAME') && LOCAL_GAME) {
+                                (new \Model\ProgressTasks())->markCelebration(Village::getInstance()->getKid());
+                            }
                             Village::getInstance()->setCelebration($celebration);
                             Village::getInstance()->setCelebrationType($_GET['type']);
                             $dailyQuest = new DailyQuestModel();

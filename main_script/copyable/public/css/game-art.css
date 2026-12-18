@@ -1,0 +1,294 @@
+.mobile-game #header #navigation {
+    gap: 4px;
+}
+
+.mobile-game #navigation li:not(.gold):not(.clear) {
+    margin-inline: 2px;
+}
+
+.mobile-game #navigation li:not(.gold) a,
+.mobile-game #navigation li:not(.gold) a.active {
+    width: 61px;
+    height: 61px;
+    border-color: #64462f;
+    background: radial-gradient(circle at 40% 30%, #c9a981, #9a7556 63%, #705239);
+    box-shadow: inset 0 0 0 2px #d1b48e, 0 2px 3px #311d13a8;
+}
+
+.mobile-game #navigation li:not(.gold) a::before {
+    box-shadow: inset 0 1px 2px #f3dbb2, inset 0 -2px 2px #62412c;
+}
+
+.mobile-game #navigation li:not(.gold) a:not(.background)::after {
+    inset: 3px;
+    border: 0;
+    border-radius: 0;
+    background-image: url('../img/navigation/navigation.png');
+    background-repeat: no-repeat;
+    background-size: 100% 1600%;
+    background-position: center calc(var(--navigation-frame, 0) * 100% / 15);
+    box-shadow: none;
+}
+
+.mobile-game #navigation .villageResources { --navigation-frame: 0; }
+.mobile-game #navigation .villageBuildings { --navigation-frame: 2; }
+.mobile-game #navigation .map { --navigation-frame: 4; }
+.mobile-game #navigation .statistics { --navigation-frame: 6; }
+.mobile-game #navigation .reports { --navigation-frame: 8; }
+.mobile-game #navigation .messages { --navigation-frame: 10; }
+
+.mobile-game #navigation li:not(.gold) a:is([aria-current="page"], :hover, :focus-visible) {
+    border-color: #e7bf72;
+    background: radial-gradient(circle at 40% 30%, #e9c99a, #ad8056 65%, #755038);
+    box-shadow: inset 0 0 0 2px #efcd91, 0 2px 3px #311d13a8;
+    outline-offset: 2px;
+}
+
+.mobile-game #navigation li:not(.gold) a:is([aria-current="page"], :hover, :focus-visible):not(.background)::after {
+    background-position: center calc((var(--navigation-frame, 0) + 1) * 100% / 15);
+}
+
+.mobile-game #content.village2 .modern-village {
+    box-sizing: border-box;
+    width: 794px;
+    height: 540px;
+    padding-inline: 40px;
+    margin: 15px 0 0 -34px;
+    zoom: .94;
+}
+
+.mobile-game #content.village2 .modern-village #village_map {
+    position: relative;
+    width: 714px;
+    height: 540px;
+}
+
+.mobile-game .modern-village #village_map img.modern-wall {
+    inset: 0 auto auto 0;
+    width: 794px;
+    height: 540px;
+    background: none;
+    pointer-events: none;
+}
+
+.mobile-game .modern-village #village_map .buildingSlot.a40 {
+    left: -40px;
+    top: -10px;
+    width: 794px;
+    height: 540px;
+}
+
+.mobile-game .modern-village #village_map .buildingSlot.a40 svg.buildingShape {
+    width: 794px;
+    height: 540px;
+}
+
+.mobile-game .modern-village #village_map .buildingSlot.a39 {
+    left: 431px;
+    top: 160px;
+    translate: 18px 8px;
+}
+
+.mobile-game .modern-village #village_map .a39.g0 :is(img.g16e, svg.g16e) {
+    left: 12px;
+    width: 125px;
+    height: 160px;
+    background-size: 100% 100%;
+}
+
+.mobile-game .modern-village #village_map .buildingSlot.g0 :is(img.iso, svg.iso) {
+    translate: -4px 8px;
+}
+
+.mobile-game .modern-village #village_map .a40.g0 svg .hoverShape path {
+    fill: transparent;
+}
+
+.mobile-game .modern-village #village_map .construction-preview img.building {
+    opacity: .72;
+    filter: saturate(.65);
+}
+
+.mobile-game .modern-village .buildingSlot.a26.g40 {
+    width: 299px;
+    height: 440px;
+    top: 0;
+    left: 200px;
+}
+
+.mobile-game .modern-village .modern-building-link {
+    position: absolute;
+    inset: 22px 15px 14px;
+    z-index: 1;
+    pointer-events: auto;
+}
+
+.mobile-game .modern-village .modern-building-link .building {
+    left: -15px;
+    top: -22px;
+    pointer-events: none;
+}
+
+.mobile-game.construction-catalog #center #contentOuterContainer .contentTitle {
+    background: linear-gradient(110deg, #8e7756, #665039);
+    border-color: #a48655;
+}
+
+.mobile-game.construction-catalog .content-bar-heading {
+    margin: 0;
+    padding: 8px 84px 8px 12px;
+    font-size: 17px;
+    line-height: 20px;
+    color: #fff4d9;
+    text-shadow: 0 1px #382716;
+}
+
+.mobile-game.construction-catalog #center #contentOuterContainer #content {
+    padding-top: 0;
+}
+
+.construction-tabs {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    height: auto;
+    margin: 0 0 14px;
+    padding: 3px;
+    border: 1px solid #9c7e4a;
+    border-radius: 4px;
+    background: #dacaad;
+}
+
+.construction-tabs .construction-tab {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding: 11px 4px;
+    border: 1px solid #a48759;
+    background: #72583d;
+    color: #fff1d3;
+    font-weight: bold;
+    line-height: 16px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.construction-tabs .construction-tab:is([aria-current="page"], :hover, :focus-visible) {
+    background: #e9d5ae;
+    color: #3a2b1a;
+}
+
+.construction-card {
+    padding: 13px 0;
+}
+
+.construction-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(78px, 140px);
+    align-items: start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.construction-catalog #build .construction-card h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: #3a2c1b;
+}
+
+.construction-description {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.construction-illustration img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 140 / 124;
+    object-fit: contain;
+}
+
+.construction-catalog #build .construction-details {
+    width: auto;
+    margin: 0;
+    padding: 0 12px;
+    overflow: hidden;
+    border: 1px solid #9fae81;
+    border-radius: 6px;
+    background: #f7f9ef;
+}
+
+.construction-costs,
+.construction-effects,
+.construction-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 13px;
+    padding: 10px 0;
+}
+
+.construction-effects,
+.construction-actions {
+    border-top: 1px dotted #b5b9a6;
+}
+
+.construction-costs span,
+.construction-effects span,
+.construction-duration {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.construction-catalog #build .construction-actions .contractLink {
+    float: none;
+    margin: 0;
+    padding: 0;
+}
+
+@media (max-width: 760px) {
+    .mobile-game #header #navigation { gap: 1px; }
+    .mobile-game #navigation li:not(.gold):not(.clear) { margin-inline: 0; }
+
+    body.mobile-game.village2 #center #contentOuterContainer #content:has(.modern-village) {
+        width: 794px;
+    }
+
+    .mobile-game #content.village2 .modern-village {
+        position: relative;
+        left: 12px;
+        zoom: 1;
+        margin: 0 auto;
+    }
+
+    .mobile-game.village2 #center #contentOuterContainer .contentContainer:has(.modern-village) {
+        padding-top: 68px;
+    }
+
+    .mobile-game.village2.season-winter #center #contentOuterContainer .contentContainer:has(.modern-village) {
+        padding-top: 82px;
+    }
+
+    body.mobile-game.buildingsV1.village2.perspectiveBuildings:not(.season-winter) #background {
+        background-position: center top;
+    }
+
+    .construction-summary {
+        grid-template-columns: minmax(0, 1fr) 88px;
+        gap: 8px;
+    }
+
+    .construction-catalog #build .construction-details {
+        padding-inline: 6px;
+    }
+
+    .construction-costs {
+        gap: 6px;
+    }
+}

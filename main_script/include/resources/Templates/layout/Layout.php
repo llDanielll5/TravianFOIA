@@ -3,10 +3,12 @@
 use Core\Config;
 use Core\Helper\TimezoneHelper;
 
+$mobileGame = !empty($vars['showNavBar']);
+$currentPage = basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '');
 
 ?>
 <?php require __DIR__ . "/head.php"; ?>
-<body class="v35 webkit chrome <?=get_locale();?> <?= Config::getProperty("settings", "global_css_class"); ?> <?=$vars['contentCssClass']; ?> <?= $vars['colorBlind'] ? 'colorBlind' : ''; ?> <?=$vars['bodyCssClass']; ?> <?= (getDirection() == 'RTL' ? 'rtl' : 'ltr'); ?> season-<?= detect_season(); ?> buildingsV1">
+<body class="v35 webkit chrome <?=get_locale();?> <?= Config::getProperty("settings", "global_css_class"); ?> <?=$vars['contentCssClass']; ?> <?= $vars['colorBlind'] ? 'colorBlind' : ''; ?> <?=$vars['bodyCssClass']; ?> <?= (getDirection() == 'RTL' ? 'rtl' : 'ltr'); ?> season-<?= detect_season(); ?> buildingsV1<?=$mobileGame ? ' mobile-game' : '';?>">
 <div id="reactDialogWrapper"></div>
 <div id="background">
     <?php
@@ -27,26 +29,28 @@ use Core\Helper\TimezoneHelper;
                 <ul id="navigation">
                     <li id="n1" class="villageResources">
                         <a class="<?=$vars['bodyCssClass'] == 'perspectiveBuildings' ? 'in' : ''; ?>active"
+                           <?=$currentPage === 'dorf1.php' ? 'aria-current="page"' : '';?>
                            href="dorf1.php"
                            accesskey="1"
                            title="<?=T("inGame", "Navigation.Resources"); ?>||"></a>
                     </li>
                     <li id="n2" class="villageBuildings">
                         <a class="<?=$vars['bodyCssClass'] == 'perspectiveResources' ? 'in' : ''; ?>active"
+                           <?=$currentPage === 'dorf2.php' ? 'aria-current="page"' : '';?>
                            href="dorf2.php"
                            accesskey="2"
                            title="<?=T("inGame", "Navigation.Buildings"); ?>||"></a>
                     </li>
                     <li id="n3" class="map">
-                        <a href="karte.php" accesskey="3"
+                        <a href="karte.php" accesskey="3" <?=$currentPage === 'karte.php' ? 'aria-current="page"' : '';?>
                            title="<?=T("inGame", "Navigation.Map"); ?>||"></a>
                     </li>
                     <li id="n4" class="statistics">
-                        <a href="statistiken.php" accesskey="4"
+                        <a href="statistiken.php" accesskey="4" <?=$currentPage === 'statistiken.php' ? 'aria-current="page"' : '';?>
                            title="<?=T("inGame", "Navigation.Statistics"); ?>||"></a>
                     </li>
                     <li id="n5" class="reports">
-                        <a href="reports.php" accesskey="5"
+                        <a href="reports.php" accesskey="5" <?=$currentPage === 'reports.php' ? 'aria-current="page"' : '';?>
                            title="<?=T("inGame", "Navigation.Reports"); ?>||<?=T("inGame",
                                "Navigation.newReports"); ?>: <?=$vars['newReportsCount']; ?>"></a>
                         <?php if ($vars['newReportsCount']): ?>
@@ -65,7 +69,7 @@ use Core\Helper\TimezoneHelper;
                         <?php endif; ?>
                     </li>
                     <li id="n6" class="messages">
-                        <a href="messages.php" accesskey="6"
+                        <a href="messages.php" accesskey="6" <?=$currentPage === 'messages.php' ? 'aria-current="page"' : '';?>
                            title="<?=T("inGame", "Navigation.Messages"); ?>||<?=T("inGame",
                                "Navigation.newMessages"); ?>: <?=$vars['newMessagesCount']; ?>"></a>
                         <?php if ($vars['newMessagesCount']): ?>
@@ -199,8 +203,14 @@ use Core\Helper\TimezoneHelper;
             }
             ?>
         </div>
+        <?php if ($mobileGame): ?>
+            <button type="button" class="mobile-only" id="mobileGameBackdrop" aria-label="<?=T('MobileGame', 'closePanel');?>"></button>
+        <?php endif; ?>
         <div id="center">
             <div id="sidebarBeforeContent" class="sidebar beforeContent">
+                <?php if ($mobileGame): ?>
+                    <div id="mobileAccount" class="mobile-only"></div>
+                <?php endif; ?>
                 <?=$vars['sidebarBeforeContent']; ?>
                 <div class="clear"></div>
             </div>
@@ -367,6 +377,9 @@ use Core\Helper\TimezoneHelper;
                     </script>
                 <?php endif; ?>
                 <div class="contentTitle">
+                    <?php if (!empty($vars['titleInContentBar'])): ?>
+                        <h1 class="content-bar-heading"><?=$vars['titleInHeader'];?></h1>
+                    <?php endif; ?>
                     <?php if ($vars['showCloseButton']): ?>
                         <a id="closeContentButton" class="contentTitleButton"
                            href="<?=$vars['bodyCssClass'] == 'perspectiveResources' ? 'dorf1.php' : 'dorf2.php'; ?>"
@@ -384,7 +397,7 @@ use Core\Helper\TimezoneHelper;
                     <div id="content"
                          class="<?=$vars['contentCssClass']; ?>">
                         <?php
-                        if ($vars['titleInHeader']) {
+                        if ($vars['titleInHeader'] && empty($vars['titleInContentBar'])) {
                             echo '<h1 class="titleInHeader">' . $vars['titleInHeader'] . '</h1>';
                         }
                         echo $vars['content'];
@@ -448,6 +461,17 @@ use Core\Helper\TimezoneHelper;
     </div>
     <div id="ce"></div>
 </div>
+<?php if ($mobileGame): ?>
+    <div class="mobile-only" id="mobileGameControls">
+        <button type="button" data-game-panel="left" aria-controls="sidebarBeforeContent" aria-expanded="false">
+            <?=T('MobileGame', 'information');?>
+        </button>
+        <button type="button" data-game-panel="right" aria-controls="sidebarAfterContent" aria-expanded="false">
+            <?=T('MobileGame', 'villagesAndQuests');?>
+        </button>
+    </div>
+    <script src="js/mobile-game.js?v=night2"></script>
+<?php endif; ?>
 <script type="text/javascript">
     <?php
     $feature_flags = [

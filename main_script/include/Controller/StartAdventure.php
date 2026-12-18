@@ -124,7 +124,7 @@ class StartAdventure extends GameCtrl
         $calc->setTo($kid);
         $calc->setLeftHand($inventory['leftHand']);
         $calc->setShoes($inventory['shoes']);
-        $calc->setMinSpeed($helper->calcTotalSpeed(Session::getInstance()->getRace(), $inventory['horse'], $inventory['shoes']));
+        $calc->setMinSpeed($helper->calcAdventureSpeed(Session::getInstance()->getRace(), $inventory['horse'], $inventory['shoes']));
         $calc->setArtefactEffect(ArtefactsModel::getArtifactEffectByType(Session::getInstance()->getPlayerId(), $this->session->hero->hero['kid'], ArtefactsModel::ARTIFACT_INCREASE_SPEED));
         $calc->setTournamentSqLvl(VillageModel::getTournamentSquireLevel($this->session->hero->hero['kid']));
         $calc->hasHero();

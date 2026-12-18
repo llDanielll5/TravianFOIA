@@ -108,6 +108,7 @@ $pages = [
     'build.php' => 'BuildCtrl',
     'cropfinder.php' => 'CropfinderCtrl',
     'dorf1.php' => 'Dorf1Ctrl',
+    'tasks.php' => defined('LOCAL_GAME') && LOCAL_GAME ? 'ProgressTasksCtrl' : 'PageNotFoundCtrl',
     'dorf2.php' => 'Dorf2Ctrl',
     'dorf3.php' => 'Dorf3Ctrl',
     'help.php' => 'HelpCtrl',

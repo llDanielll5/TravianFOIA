@@ -155,6 +155,9 @@ class ResourcesHelper
                 $storage = $row[$key < 3 ? 'maxstore' : 'maxcrop'];
                 if ($nextValue >= $storage) {
                     $resources[$key] = $row[$key < 3 ? 'maxstore' : 'maxcrop'] - $cur_res[$key];
+                    if (defined('LOCAL_GAME') && LOCAL_GAME && $row['owner'] > 2 && $cur_res[$key] > $storage) {
+                        $resources[$key] = min(0, $res);
+                    }
                 }
                 $resources[$key] = round($resources[$key], 4);
             }
@@ -273,6 +276,10 @@ class ResourcesHelper
             $nextValue = $res + $cur_res[$key];
             if ($nextValue >= $row[$key < 3 ? 'maxstore' : 'maxcrop']) {
                 $resources[$key] = $row[$key < 3 ? 'maxstore' : 'maxcrop'] - $cur_res[$key];
+                if (defined('LOCAL_GAME') && LOCAL_GAME && $row['owner'] > 2
+                    && $cur_res[$key] > $row[$key < 3 ? 'maxstore' : 'maxcrop']) {
+                    $resources[$key] = min(0, $res);
+                }
             }
             $resources[$key] = round($resources[$key], 4);
         }

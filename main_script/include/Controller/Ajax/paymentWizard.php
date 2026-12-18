@@ -39,13 +39,14 @@ class paymentWizard extends AjaxBase
         $this->view->vars['plusFeaturesEnabled'] = $this->getEnabledPlusFeatures()['available'];
 
         if ($_REQUEST['activeTab'] == 'paymentFeatures' && !$this->view->vars['plusFeaturesEnabled']) {
-            $_REQUEST['activeTab'] = 'buyGold';
+            $_REQUEST['activeTab'] = 'pros';
         }
         $this->view->vars['class'] = $_REQUEST['activeTab'];
         $this->view->vars['content'] = NULL;
         $isActive = GlobalDB::getInstance()->fetchScalar("SELECT active FROM paymentConfig") && !Config::getInstance()->dynamic->serverFinished;
         $isActive = $isActive && getCustom("paymentWizardBuyGoldEnabled");
         if (!Session::getInstance()->checkSitterPermission(Session::SITTER_CAN_BUY_OR_SPEND_GOLD) || (!$isActive && $_REQUEST['activeTab'] == 'buyGold')) {
+            $this->view->vars['paymentUnavailable'] = true;
             $view = new PHPBatchView("payment/buyGoldDisabled");
             $this->view->vars['content'] .= $view->output();
             $this->response['data']['html'] = $this->view->output();

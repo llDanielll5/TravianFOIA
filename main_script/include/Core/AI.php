@@ -176,7 +176,8 @@ class AI_MAIN
         } else {
             $building = $workshop[0];
         }
-        $percent = $this->user['fasterTraining'] > time() ? Config::getInstance()->extraSettings->generalOptions->fasterTraining->percent : 0;
+        $fasterTraining = Config::getInstance()->extraSettings->generalOptions->fasterTraining;
+        $percent = $fasterTraining->enabled && $this->user['fasterTraining'] > time() ? $fasterTraining->percent : 0;
         $training_time = Formulas::uTrainingTime(nrToUnitId($selected['nr'], $race),
             $building['level'],
             $this->training_buildings['horseDrinking'],

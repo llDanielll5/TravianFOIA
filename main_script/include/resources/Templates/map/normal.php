@@ -555,9 +555,10 @@
             .appendTo('body');
         <?php endif;?>
         <?php else:?>
+        var mapElement = document.getElementById('mapContainer');
         var containerViewSize = {
-            width: 543,
-            height: 401
+            width: mapElement.clientWidth,
+            height: mapElement.clientHeight
         };
         <?php endif;?>
         Travian.Game.Map.Options.Rulers.steps = Travian.Helpers.deepmergeObject({}, Travian.Game.Map.Options.Rulers.steps, {
@@ -610,9 +611,15 @@
         Travian.Game.Map.Options.MiniMap.tooltipHtml = '‏&#x202e;<span class=\"coordinates coordinatesWrapper\"><span class=\"coordinateX\">({x}<\/span><span class=\"coordinatePipe\">|<\/span><span class=\"coordinateY\">{y})<\/span><\/span>&#x202c;‏';
 
 
-        new Travian.Game.Map.Container(Travian.Helpers.deepmergeObject({}, Travian.Game.Map.Options.Default,
+        var mapViewer = new Travian.Game.Map.Container(Travian.Helpers.deepmergeObject({}, Travian.Game.Map.Options.Default,
             {
                 blockOverflow: 1,
+                layers: Travian.Game.Map.Options.Default.layers.map(function (layer) {
+                    if (layer.id !== 'image') return layer;
+                    return Object.assign({}, layer, {
+                        src: layer.src + '&terrain=1-<?=detect_season() === 'winter' ? 'winter' : 'normal';?>'
+                    });
+                }),
                 blockSize:
                     {
                         width: 600,
@@ -711,5 +718,26 @@
                         }
                     }
             }));
+        <?php if (!$vars['fullscreen']): ?>
+        if (window.ResizeObserver) {
+            new ResizeObserver(function () {
+                var rect = mapElement.getBoundingClientRect();
+                var size = {
+                    x: rect.left + window.scrollX,
+                    y: rect.top + window.scrollY,
+                    width: mapElement.clientWidth,
+                    height: mapElement.clientHeight
+                };
+                var previous = mapViewer.containerViewSize;
+                if (!size.width || !size.height ||
+                    (previous.width === size.width && previous.height === size.height &&
+                     previous.x === size.x && previous.y === size.y)) return;
+                mapViewer.setContainerSizes(size);
+                mapViewer.containerMover.css({width: size.width, height: size.height});
+                mapViewer.transition.containerPositionChange({x: previous.x - size.x, y: previous.y - size.y});
+                mapViewer.renderBlocks();
+            }).observe(mapElement);
+        }
+        <?php endif; ?>
     });
 </script>

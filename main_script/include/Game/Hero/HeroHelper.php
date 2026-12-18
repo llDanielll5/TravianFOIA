@@ -160,6 +160,15 @@ class HeroHelper extends HeroItems
         return $this->calcSpeed($race, $horse, $cavalryOnly) + $this->calcItemSpeed($horse, $shoes);
     }
 
+    public function calcAdventureSpeed($race, $horse, $shoes)
+    {
+        $speed = $this->calcTotalSpeed($race, $horse, $shoes);
+        if (defined('LOCAL_GAME') && LOCAL_GAME) {
+            $speed *= max(1, getGameSpeed() / getGame('movement_speed_increase'));
+        }
+        return $speed;
+    }
+
     public function calcSpeed($race, $horse, $cavalryOnly = false)
     {
         $horse = $this->procInput($horse);

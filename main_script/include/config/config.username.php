@@ -91,7 +91,7 @@ $config->game->deletionTime = 3600 * 1;
         $config->gold->changeName->impossibleAfterPopulation = 15000;
         $config->gold->accountChangeNameGold = 100;
     }
-    {
+    if (!defined('LOCAL_GAME') || !LOCAL_GAME) {
         $config->Voting->TopG->link = 'http://topg.org/   ';
         $config->Voting->GTop100->link = 'https://gtop100.com/';
         $config->Voting->ArenaTop100->link = 'https://www.arena-top100.com/';

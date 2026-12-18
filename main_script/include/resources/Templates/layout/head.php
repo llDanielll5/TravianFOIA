@@ -20,6 +20,14 @@ use Core\Helper\PreferencesHelper;
 
     <?php endif; ?>
     <link href="<?=get_gpack_link_and_hash("fixes.css", false); ?>?rev13" rel="stylesheet" type="text/css"/>
+    <?php if (!empty($mobileGame)): ?>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+        <link href="css/mobile-game.css?v=night2" rel="stylesheet" type="text/css"/>
+        <link href="css/game-art.css" rel="stylesheet" type="text/css"/>
+    <?php endif; ?>
+    <?php if (defined('LOCAL_GAME') && LOCAL_GAME): ?>
+        <link href="/css/progress-tasks.css" rel="stylesheet" type="text/css"/>
+    <?php endif; ?>
 
     <script type="text/javascript">
         window.ajaxToken = '<?=(isset($vars['ajaxToken']) ? $vars['ajaxToken'] : null);?>';

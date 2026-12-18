@@ -1,4 +1,4 @@
-<div class="boxes buildingList">
+<div class="boxes buildingList" data-building-server-time="<?= $vars['serverTime']; ?>">
     <div class="boxes-tl"></div>
     <div class="boxes-tr"></div>
     <div class="boxes-tc"></div>
@@ -19,3 +19,6 @@
 <script type="text/javascript">
     var bld =<?=$vars['buildsJson'];?>;
 </script>
+<?php if ($vars['normal'] > 0): ?>
+    <script src="/js/Game/General/buildingQueueRefresh.js" defer></script>
+<?php endif; ?>

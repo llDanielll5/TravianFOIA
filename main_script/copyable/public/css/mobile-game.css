@@ -1,0 +1,776 @@
+.mobile-game .mobile-only {
+    display: none;
+}
+
+body.mobile-game.buildingsV1.perspectiveBuildings:not(.season-winter) #background {
+    background: #505d39 url('../img/village-backgrounds/background-desktop.jpg') center -60px / max(1440px, 100%) auto no-repeat;
+}
+
+body.mobile-game.buildingsV1.perspectiveBuildings:not(.season-winter) #background:before {
+    display: none;
+}
+
+body.mobile-game.buildingsV1.village-night:not(.season-winter) {
+    background-color: #1c2726;
+}
+
+body.mobile-game.buildingsV1.village-night:not(.season-winter)::before,
+body.mobile-game.buildingsV1.village-night:not(.season-winter)::after {
+    background-image: none;
+}
+
+body.mobile-game.buildingsV1.village-night.perspectiveBuildings:not(.season-winter) #background {
+    background-color: #1c2726;
+    background-image: url('../img/village-backgrounds/night-background.jpg');
+}
+
+body.mobile-game.buildingsV1.village-night:not(.perspectiveBuildings):not(.season-winter) #background {
+    background: #1c2726 url('../img/village-backgrounds/night-background-resources.jpg') center top / max(1440px, 100%) auto no-repeat;
+}
+
+body.mobile-game.village-night.village1:not(.season-winter) #village_map::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    filter: brightness(.58) saturate(.7);
+    pointer-events: none;
+}
+
+.mobile-game.village-night #mapContainer img.image {
+    filter: brightness(.72) saturate(.76);
+}
+
+@media (max-width: 760px) {
+    html:has(body.mobile-game) {
+        overflow-x: hidden;
+    }
+
+    body.mobile-game {
+        --mobile-stock: calc(36px + env(safe-area-inset-top));
+        --mobile-nav: calc(60px + env(safe-area-inset-bottom));
+        --mobile-controls: 46px;
+        --mobile-drawer-width: min(336px, calc(100vw - 24px));
+        min-width: 0;
+        position: relative;
+        overflow-x: hidden;
+        overscroll-behavior-x: contain;
+    }
+
+    .mobile-game:before,
+    .mobile-game:after,
+    .mobile-game #logo,
+    .mobile-game #header:before,
+    .mobile-game #header:after,
+    .mobile-game #headerBar,
+    .mobile-game #footer,
+    .mobile-game > .highlighted.rectangle,
+    .mobile-game #bodyWrapper > #servertime {
+        display: none;
+    }
+
+    .mobile-game #background #bodyWrapper,
+    .mobile-game #bodyWrapper #header {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        padding: 0;
+    }
+
+    .mobile-game #background {
+        overflow-x: clip;
+    }
+
+    body.mobile-game.buildingsV1.perspectiveBuildings #background {
+        min-height: 100dvh;
+    }
+
+    body.mobile-game.buildingsV1.perspectiveBuildings:not(.season-winter) #background {
+        background: #505d39 url('../img/village-backgrounds/background-mobile.jpg') center -24px / 100% auto no-repeat;
+    }
+
+    body.mobile-game.buildingsV1.perspectiveResources:not(.season-winter) #background {
+        background: #687c2d url('../img/village-backgrounds/background-mobile-resources.jpg') center top / 100% auto no-repeat;
+    }
+
+    body.mobile-game.buildingsV1.village-night.perspectiveBuildings:not(.season-winter) #background {
+        background-image: url('../img/village-backgrounds/night-background-mobile.jpg');
+    }
+
+    body.mobile-game.buildingsV1.village-night:not(.perspectiveBuildings):not(.season-winter) #background {
+        background-image: url('../img/village-backgrounds/night-background-mobile-resources.jpg');
+        background-size: 100% auto;
+    }
+
+    body.mobile-game.buildingsV1.perspectiveBuildings.season-winter #background {
+        background-position: calc(50% - 58px) top;
+        background-size: auto max(650px, 100svh);
+        background-repeat: no-repeat;
+    }
+
+    body.mobile-game.buildingsV1.perspectiveResources.season-winter #background {
+        background-position: center top;
+        background-size: auto max(690px, 100svh);
+        background-repeat: no-repeat;
+    }
+
+    body.mobile-game.buildingsV1.perspectiveBuildings #background:before {
+        display: none;
+    }
+
+    .mobile-game #bodyWrapper #header {
+        height: 0;
+        border: 0;
+        box-shadow: none;
+        z-index: auto;
+    }
+
+    .mobile-game #center {
+        box-sizing: border-box;
+        min-height: 100dvh;
+        padding: calc(var(--mobile-stock) + var(--mobile-controls)) 0 var(--mobile-nav);
+        margin: 0;
+    }
+
+    .mobile-game #center #contentOuterContainer {
+        float: none;
+        width: 100%;
+        max-width: none;
+        z-index: auto;
+    }
+
+    .mobile-game #center #contentOuterContainer.size1 {
+        max-width: none;
+    }
+
+    .mobile-game #center #contentOuterContainer:is(.size1, .size2) #content {
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0 auto;
+        padding: 16px 10px 0;
+        overflow: auto;
+    }
+
+    .mobile-game #center #contentOuterContainer .contentContainer {
+        min-height: 0;
+    }
+
+    .mobile-game:not(.village1):not(.village2) #center #contentOuterContainer {
+        width: calc(100% - 14px);
+        margin: 7px auto 12px;
+    }
+
+    .mobile-game #content.hero_adventure .headerAdventures {
+        margin-top: 12px;
+    }
+
+    .mobile-game #content.hero .contentNavi {
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        display: flex;
+        gap: 2px;
+    }
+
+    .mobile-game #content.hero .contentNavi .container {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .mobile-game #content.hero .contentNavi .clear {
+        display: none;
+    }
+
+    .mobile-game #content.hero .contentNavi .tabItem {
+        width: auto;
+        min-height: 38px;
+        padding: 0 2px;
+        font-size: 12px;
+    }
+
+    .mobile-game #adventureListForm table {
+        width: 100%;
+        table-layout: fixed;
+        font-size: 11px;
+    }
+
+    .mobile-game #adventureListForm th,
+    .mobile-game #adventureListForm td {
+        padding: 4px 2px;
+        overflow-wrap: anywhere;
+    }
+
+    .mobile-game #adventureListForm .location { width: 32%; }
+    .mobile-game #adventureListForm tbody .location { width: auto; }
+    .mobile-game #adventureListForm .moveTime,
+    .mobile-game #adventureListForm .timeLeft { width: 16%; }
+    .mobile-game #adventureListForm .difficulty { width: 17%; }
+    .mobile-game #adventureListForm .goTo { width: 19%; }
+    .mobile-game #adventureListForm .gotoAdventure {
+        white-space: normal;
+        min-height: 32px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    body.mobile-game.village1 #center #contentOuterContainer #content,
+    body.mobile-game.village2 #center #contentOuterContainer #content {
+        width: 500px;
+        margin: 0 auto;
+        padding: 0;
+        position: relative;
+        overflow: visible;
+        zoom: var(--mobile-village-scale, .64);
+        touch-action: pan-y pinch-zoom;
+    }
+
+    body.mobile-game.village2 #center #contentOuterContainer #content {
+        width: 628px;
+    }
+
+    .mobile-game.village2 .villageMapWrapper {
+        width: 628px;
+    }
+
+    .mobile-game.village1 #center #contentOuterContainer .contentContainer {
+        padding-top: 28px;
+    }
+
+    .mobile-game.village1 #village_map {
+        margin: 0 auto 15px;
+    }
+
+    .mobile-game.village1 #resfeld {
+        top: 0;
+    }
+
+    .mobile-game .mobile-village-targets {
+        display: block;
+        position: absolute;
+        pointer-events: none;
+        z-index: 1001;
+    }
+
+    .mobile-village-targets a {
+        position: absolute;
+        pointer-events: auto;
+    }
+
+    .mobile-village-targets a:focus-visible {
+        background: #ffe6a66b;
+    }
+
+    .mobile-game.village1 #map_details {
+        float: none;
+        width: auto;
+        margin: 32px 12px 12px;
+        display: flow-root;
+    }
+
+    .mobile-game.village1 #map_details .movements {
+        min-height: 0;
+    }
+
+    .mobile-game.village1 #center #contentOuterContainer .contentTitle,
+    .mobile-game.village2 #center #contentOuterContainer .contentTitle {
+        right: 8px;
+        z-index: 20;
+    }
+
+    .mobile-game #stockBar {
+        position: fixed;
+        inset: 0 0 auto;
+        box-sizing: border-box;
+        width: 100vw;
+        height: var(--mobile-stock);
+        padding: env(safe-area-inset-top) 4px 0;
+        margin: 0;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        z-index: 1250;
+    }
+
+    .mobile-game #stockBar:before,
+    .mobile-game #stockBar:after,
+    .mobile-game #stockBar .stock,
+    .mobile-game #stockBar .clear,
+    .mobile-game #stockBarFreeCropWrapper {
+        display: none;
+    }
+
+    .mobile-game #stockBar .stockBarButton {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .mobile-game #header #navigation {
+        position: fixed;
+        inset: auto 0 0;
+        box-sizing: border-box;
+        width: 100vw;
+        height: var(--mobile-nav);
+        margin: 0;
+        transform: none;
+        padding: 3px 4px calc(3px + env(safe-area-inset-bottom));
+        justify-content: space-evenly;
+        background: linear-gradient(#f5e4bd, #c8ad7e);
+        border-top: 2px solid #806139;
+        box-shadow: 0 -2px 8px #33251455;
+        z-index: 1250;
+    }
+
+    .mobile-game #navigation li {
+        margin: 0;
+        zoom: .63;
+    }
+
+    .mobile-game #navigation li.clear {
+        display: none;
+    }
+
+    .mobile-game #header #goldSilver,
+    .mobile-game #header #outOfGame {
+        display: none;
+    }
+
+    .mobile-game #mobileGameControls {
+        position: fixed;
+        inset: var(--mobile-stock) 0 auto;
+        height: var(--mobile-controls);
+        box-sizing: border-box;
+        width: 100vw;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px;
+        pointer-events: none;
+        z-index: 1250;
+    }
+
+    .mobile-game #mobileGameControls button {
+        min-height: 36px;
+        padding: 4px 9px;
+        color: #312513;
+        background: #f3e4c5;
+        border: 1px solid #937040;
+        border-radius: 5px;
+        font: bold 12px Arial, sans-serif;
+        pointer-events: auto;
+    }
+
+    .mobile-game #mobileGameControls button[aria-expanded="true"] {
+        background: #e1d4a6;
+        box-shadow: inset 0 0 0 2px #796430;
+    }
+
+    .mobile-game #mobileGameBackdrop {
+        position: fixed;
+        inset: var(--mobile-stock) 0 var(--mobile-nav);
+        z-index: 1200;
+        width: 100vw;
+        height: auto;
+        min-height: 0;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: rgb(19 16 12 / 62%);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 160ms ease, visibility 160ms;
+        display: block;
+        touch-action: pan-y pinch-zoom;
+    }
+
+    .mobile-game[data-mobile-panel] #mobileGameBackdrop {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .mobile-game #center .sidebar {
+        position: fixed;
+        inset: calc(var(--mobile-stock) + var(--mobile-controls)) auto var(--mobile-nav) 0;
+        box-sizing: border-box;
+        width: var(--mobile-drawer-width);
+        min-width: 0;
+        min-height: 0;
+        margin: 0;
+        padding: 14px 10px 20px;
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform 180ms ease, visibility 180ms;
+        background: rgb(65 51 32 / 92%);
+        box-shadow: 0 4px 18px #17120c91;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y pinch-zoom;
+        pointer-events: auto;
+        align-items: flex-start;
+        z-index: 1220;
+    }
+
+    .mobile-game #center .sidebar > * {
+        flex-shrink: 0;
+    }
+
+    .mobile-game #center .sidebar > .sidebarBox {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .mobile-game #center .sidebar.afterContent {
+        left: calc(100vw - var(--mobile-drawer-width));
+        right: auto;
+        transform: translateX(100%);
+        align-items: flex-end;
+    }
+
+    .mobile-game[data-mobile-panel="left"] #center #sidebarBeforeContent,
+    .mobile-game[data-mobile-panel="right"] #center #sidebarAfterContent {
+        visibility: visible;
+        transform: none;
+    }
+
+    .mobile-game #sidebarBoxQuestmaster {
+        margin-top: 16px;
+    }
+
+    .mobile-game #sidebarBoxQuestmaster #questmasterButton {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin: 0 auto 4px;
+        zoom: .50;
+        overflow: hidden;
+    }
+
+    .mobile-game #sidebarBeforeContent #map_details {
+        display: grid;
+        width: 100%;
+        margin: 8px 0 0;
+        gap: 8px;
+    }
+
+    .mobile-game #sidebarBeforeContent #map_details .movements:empty {
+        display: none;
+    }
+
+    .mobile-game #sidebarBeforeContent #map_details table {
+        width: 100%;
+    }
+
+    .mobile-game #mobileAccount {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 7px;
+        align-items: center;
+        width: 100%;
+        margin-bottom: 12px;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ae9567;
+        background: #f3e4c5;
+    }
+
+    .mobile-game #mobileAccount #outOfGame,
+    .mobile-game #mobileAccount #goldSilver {
+        position: static;
+        float: none;
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        transform: none;
+    }
+
+    .mobile-game #mobileAccount #outOfGame {
+        display: flex;
+        grid-column: 1 / -1;
+        justify-content: space-between;
+        gap: 4px;
+    }
+
+    .mobile-game #mobileAccount #outOfGame :is(a, .a) {
+        display: grid;
+        min-width: 36px;
+        min-height: 36px;
+        place-items: center;
+        border-radius: 4px;
+    }
+
+    .mobile-game #mobileAccount #goldSilver {
+        display: flex;
+        gap: 7px;
+    }
+
+    .mobile-game #mobileAccount #outOfGame .clear {
+        display: none;
+    }
+
+    .mobile-game #mobileAccount #servertime {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #312513;
+        text-align: end;
+        line-height: 1.4;
+    }
+
+    .mobile-game #sidebarBeforeContent #sidebarBoxHero { margin-top: 68px; }
+
+    .mobile-game #mobileHeroShortcut {
+        display: grid;
+        position: absolute;
+        top: calc(var(--mobile-stock) + var(--mobile-controls));
+        left: 12px;
+        z-index: 25;
+        width: 56px;
+        height: 56px;
+        place-items: center;
+        overflow: hidden;
+        border: 2px solid #8c6a3b;
+        border-radius: 50%;
+        background: #e5d3ad;
+        box-shadow: 0 2px 5px #261c13a0;
+    }
+
+    .mobile-game #mobileHeroShortcut img {
+        width: 100%;
+    }
+
+    .mobile-game .dialogWrapper {
+        position: fixed !important;
+        inset: auto 6px !important;
+        top: calc(var(--mobile-stock) + var(--mobile-controls)) !important;
+        width: auto !important;
+        max-width: calc(100vw - 12px);
+        max-height: calc(100dvh - var(--mobile-stock) - var(--mobile-controls) - var(--mobile-nav));
+        overflow: auto;
+    }
+
+    .mobile-game .dialogWrapper .dialog {
+        box-sizing: border-box;
+        width: 100% !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .mobile-game.map:not(.fullScreen) #center #contentOuterContainer #content.map {
+        overflow: visible;
+        padding: 6px;
+    }
+
+    .mobile-game.map:not(.fullScreen) .map2 {
+        box-sizing: border-box;
+        width: 100%;
+        height: auto;
+        padding-inline-start: 25px;
+    }
+
+    .mobile-game.map:not(.fullScreen) #mapContainer {
+        width: 100%;
+        height: clamp(230px, calc(100dvh - var(--mobile-stock) - var(--mobile-controls) - var(--mobile-nav) - 92px), 580px);
+    }
+
+    .mobile-game #mapContainer #minimapContainer {
+        top: 30px;
+        max-width: 100%;
+    }
+
+    .mobile-game #mapContainer #toolbar {
+        max-width: 100%;
+    }
+
+    .mobile-game #mapContainer #toolbar .contents > .text {
+        display: none;
+    }
+
+    .mobile-game .dialogWrapper:has(#tileDetails) {
+        width: min(440px, calc(100vw - 12px)) !important;
+        margin-inline: auto;
+        background: #fffdf6;
+    }
+
+    .mobile-game .dialogWrapper:has(#tileDetails) :is(.dialog-container, .dialog-contents, form, #dialogContent) {
+        box-sizing: border-box;
+        width: auto !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .mobile-game #tileDetails {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        background: #fffdf6;
+    }
+
+    .mobile-game #tileDetails h1 {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .mobile-game #tileDetails .detailImage {
+        box-sizing: border-box;
+        float: none;
+        width: 100%;
+        margin: 0;
+        padding-top: min(68%, 218px);
+        background-position: center top;
+        background-repeat: no-repeat;
+        background-size: min(100%, 319px) auto;
+    }
+
+    .mobile-game #tileDetails.landscape .detailImage {
+        padding-top: min(61%, 240px);
+        background-size: 100% auto;
+    }
+
+    .mobile-game #tileDetails .detailImage .option {
+        height: auto;
+        min-height: 24px;
+        padding: 4px;
+    }
+
+    .mobile-game #tileDetails #map_details {
+        float: none;
+        width: 100%;
+        padding-top: 10px;
+    }
+
+    .mobile-game #tileDetails #map_details table {
+        width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .mobile-game .dialogWrapper .questWrapper,
+    .mobile-game .dialogWrapper .questWrapper .questDescription {
+        width: auto;
+        min-width: 0;
+    }
+
+    .mobile-game .dialogWrapper .questWrapper .questImage {
+        max-width: 30%;
+    }
+
+    .mobile-game .dialogWrapper .questWrapper #questLogo {
+        max-width: 100%;
+    }
+
+    .mobile-game .dialogWrapper:has(#paymentWizard) {
+        width: min(560px, calc(100% - 12px)) !important;
+        margin-inline: auto;
+    }
+
+    .mobile-game #paymentWizard,
+    .mobile-game #paymentWizardContainer #paymentWizard {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+    }
+
+    .mobile-game #paymentWizard .header,
+    .mobile-game #paymentWizard .headerPlayerInfo,
+    .mobile-game #paymentWizard .contentWrapper {
+        position: static;
+        float: none;
+        width: 100%;
+        height: auto;
+        margin: 0;
+    }
+
+    .mobile-game #paymentWizard .headerPlayerInfo {
+        order: -2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+    }
+
+    .mobile-game #paymentWizard :is(.accountBalance, #locationSelector) {
+        position: static;
+        margin: 0;
+    }
+
+    .mobile-game #paymentWizard .header {
+        order: -1;
+    }
+
+    .mobile-game #paymentWizard .header ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .mobile-game #paymentWizard .header li {
+        float: none;
+        width: auto;
+        height: auto !important;
+        margin: 0 !important;
+    }
+
+    .mobile-game #paymentWizard .header li.clear,
+    .mobile-game #paymentWizard .header li .tabButton .tabBtnImg,
+    .mobile-game #paymentWizard .header .tabBtnBGPart,
+    .mobile-game #paymentWizard .header .tabBorder {
+        display: none;
+    }
+
+    .mobile-game #paymentWizard .header li .tabButton,
+    .mobile-game #paymentWizard .header li.active .tabButton {
+        display: block;
+        box-sizing: border-box;
+        width: auto;
+        min-width: 0;
+        height: auto;
+        min-height: 36px;
+        margin: 0;
+        padding: 8px 6px;
+        border: 1px solid #a89164;
+        border-radius: 4px;
+        background: #efe2c6;
+    }
+
+    .mobile-game #paymentWizard .header .active .tabButton {
+        background: #ded098;
+    }
+
+    .mobile-game #paymentWizard .header .tabButton .text {
+        position: static;
+        width: auto;
+        color: #342719;
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .mobile-game #paymentWizard :is(.contentArea, .infoArea, .feature),
+    .mobile-game #paymentWizardContainer #paymentWizard :is(.contentArea, .infoArea, .feature) {
+        position: static;
+        float: none;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 0;
+        margin: 0 0 8px;
+    }
+
+    .mobile-game #paymentWizard .infoArea .contentBorder-contents {
+        height: auto;
+    }
+
+    .mobile-game #paymentWizard .contentWrapper {
+        overflow: auto;
+    }
+}

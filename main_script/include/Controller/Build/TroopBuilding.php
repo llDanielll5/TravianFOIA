@@ -336,8 +336,9 @@ class TroopBuilding extends AnyCtrl
 
     public function _getTroopTrainingTime($u)
     {
-        $percent = Session::getInstance()->get("fasterTraining") > time() ?
-            Config::getInstance()->extraSettings->generalOptions->fasterTraining->percent : 0;
+        $fasterTraining = Config::getInstance()->extraSettings->generalOptions->fasterTraining;
+        $percent = $fasterTraining->enabled && Session::getInstance()->get("fasterTraining") > time()
+            ? $fasterTraining->percent : 0;
         $time = Formulas::uTrainingTime($u,
             $this->building_level,
             Village::getInstance()->getHorseDrinkingPoolLvl(),

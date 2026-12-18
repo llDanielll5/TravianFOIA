@@ -19,7 +19,7 @@ use function session_regenerate_id;
 
 class ActivateCtrl extends OutOfGameCtrl
 {
-    private $availableTribes  = [1, 2, 3, 6, 7];
+    private $availableTribes  = [3, 1, 2, 6, 7];
     private $useNewActivation = false;
     private $token;
     private $activationRow    = [];
@@ -28,7 +28,7 @@ class ActivateCtrl extends OutOfGameCtrl
     {
         parent::__construct();
         if (!getGame("allowNewTribes")) {
-            $this->availableTribes = [1, 2, 3];
+            $this->availableTribes = [3, 1, 2];
         }
         $this->useNewActivation = is_new_gpack();
         $config = Config::getInstance();
@@ -104,7 +104,10 @@ class ActivateCtrl extends OutOfGameCtrl
             $this->view->vars['content'] = PHPBatchView::render('activationNew/race', ['tribes' => $this->availableTribes]);
         } else {
             $this->view->vars['titleInHeader'] = T("activation", "selectARace");
-            $this->view->vars['content'] = PHPBatchView::render('activation/race', ['tribes' => $this->availableTribes]);
+            $this->view->vars['content'] = PHPBatchView::render('activation/race', [
+                'vid' => $this->getTribe(),
+                'tribes' => $this->availableTribes,
+            ]);
         }
     }
 
@@ -126,11 +129,13 @@ class ActivateCtrl extends OutOfGameCtrl
         } else {
             $this->view->vars['titleInHeader'] = T("activation", "selectASector");
             $view = new PHPBatchView("activation/sector");
+            $tribe = $this->getTribe();
+            $tribeName = T("Global", "races." . $tribe);
             $view->vars = [
-                "vid"         => $this->getTribe(),
-                "vidSelected" => sprintf(T("activation", "selectedRace"),
-                    T("Global", "races." . $this->getTribe()),
-                    T("activation", "race_helpers." . $this->getTribe()))
+                "vid"         => $tribe,
+                "vidSelected" => in_array($tribe, [6, 7], true)
+                    ? sprintf(T("activation", "selectedTribe"), $tribeName)
+                    : sprintf(T("activation", "selectedRace"), $tribeName, T("activation", "race_helpers." . $tribe)),
             ];
             $this->view->vars['content'] = $view->output();
         }

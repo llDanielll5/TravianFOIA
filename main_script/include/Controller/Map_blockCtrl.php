@@ -76,7 +76,7 @@ class Map_blockCtrl extends AnyCtrl
             if ($hasEast) {
                 $img .= 'e';
             }
-            imagecopy($this->getImgResource(), imagecreatefrompng("img/map/wald/{$this->getTileSize()}x{$this->getTileSize()}/wald-{$img}.png"), $resultRows[$kid]['dst_x'] * $this->getTileSize(), $resultRows[$kid]['dst_y'] * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
+            imagecopy($this->getImgResource(), imagecreatefrompng(PUBLIC_PATH . "img/map/wald/{$this->getTileSize()}x{$this->getTileSize()}/wald-{$img}.png"), $resultRows[$kid]['dst_x'] * $this->getTileSize(), $resultRows[$kid]['dst_y'] * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
         }
     }
 
@@ -111,7 +111,7 @@ class Map_blockCtrl extends AnyCtrl
         } else {
             $img = "img/map/dark/{$this->getTileSize()}x{$this->getTileSize()}/dark-{$img}.png";
         }
-        imagecopy($this->getImgResource(), imagecreatefrompng($img), $resultRows[$kid]['dst_x'] * $this->getTileSize(), $resultRows[$kid]['dst_y'] * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
+        imagecopy($this->getImgResource(), imagecreatefrompng(PUBLIC_PATH . $img), $resultRows[$kid]['dst_x'] * $this->getTileSize(), $resultRows[$kid]['dst_y'] * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
     }
 
     private function checkDarkSides($x, $y, $resultRows)
@@ -138,7 +138,7 @@ class Map_blockCtrl extends AnyCtrl
     {
         if (0 == $oasisType || $zoomLevel == 3) return;
         $occupied = $occupied ? "Occupied" : "Free";
-        imagecopy($this->getImgResource(), imagecreatefrompng("img/map/oase/{$this->getTileSize()}x{$this->getTileSize()}/oasisType{$oasisType}{$occupied}.png"), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
+        imagecopy($this->getImgResource(), imagecreatefrompng(PUBLIC_PATH . "img/map/oase/{$this->getTileSize()}x{$this->getTileSize()}/oasisType{$oasisType}{$occupied}.png"), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
     }
 
     private function setVillages($kid, $fieldType, $occupied, $dst_x, $dst_y)
@@ -163,7 +163,7 @@ class Map_blockCtrl extends AnyCtrl
             logError("Could not detect tribe for village with id {$kid}");
             return;
         }
-        imagecopy($this->getImgResource(), imagecreatefrompng("img/map/dorf/vid{$tribeId}/{$this->getTileSize()}x{$this->getTileSize()}/dorf{$index}.png"), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
+        imagecopy($this->getImgResource(), imagecreatefrompng(PUBLIC_PATH . "img/map/dorf/vid{$tribeId}/{$this->getTileSize()}x{$this->getTileSize()}/dorf{$index}.png"), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
     }
 
     private function setLayouts(&$row)
@@ -183,7 +183,7 @@ class Map_blockCtrl extends AnyCtrl
         imagecopy($this->getImgResource(), $color, $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
         if($isDark){
             $img = "img/map/empty/".$this->getTileSize()."x".$this->getTileSize()."/empty.png";
-            imagecopy($this->getImgResource(), imagecreatefrompng($img), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
+            imagecopy($this->getImgResource(), imagecreatefrompng(PUBLIC_PATH . $img), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
         }
     }
 
@@ -195,7 +195,7 @@ class Map_blockCtrl extends AnyCtrl
         } else {
             $img = "img/map/grassland/{$this->getTileSize()}x{$this->getTileSize()}/grassland" . ($fieldType - 1) . ".png";
         }
-        imagecopy($this->getImgResource(), imagecreatefrompng($img), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
+        imagecopy($this->getImgResource(), imagecreatefrompng(PUBLIC_PATH . $img), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
     }
 
     private function getTileSize()
@@ -228,7 +228,7 @@ class Map_blockCtrl extends AnyCtrl
                 break;
         }
         $imgId = $img . $map['img'][1];
-        $img = imagecreatefrompng("img/map/{$img}/{$this->getTileSize()}x{$this->getTileSize()}/{$imgId}.png");
+        $img = imagecreatefrompng(PUBLIC_PATH . "img/map/{$img}/{$this->getTileSize()}x{$this->getTileSize()}/{$imgId}.png");
         imagecopy($this->getImgResource(), $img, $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), $map['x'] * $this->getTileSize(), $map['y'] * $this->getTileSize(), imagesx($img), imagesy($img));
         return true;
     }
@@ -309,7 +309,8 @@ class Map_blockCtrl extends AnyCtrl
         if ($block !== FALSE) {
             $version = $block[1];
         }
-        $filename = "map_block_{$tx0}_{$ty0}_{$tx1}_{$ty1}_{$zoomLevel}_{$version}";
+        $season = detect_season() === 'winter' ? 'winter' : 'normal';
+        $filename = "map_block_terrain_{$season}_{$tx0}_{$ty0}_{$tx1}_{$ty1}_{$zoomLevel}_{$version}";
         if($this->cacheEnabled)
             ImageMapCache::checkCache($filename, 'jpeg');
         return [$block, $filename];

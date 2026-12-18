@@ -706,7 +706,7 @@ function get_crypt_js_link()
     if (is_lowres()) {
         $fileName = 'crypt-lowres-' . $time . '.js';
     }
-    return $fileName;
+    return $fileName . '?v=3';
 }
 
 

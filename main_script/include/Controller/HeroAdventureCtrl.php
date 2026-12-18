@@ -86,7 +86,7 @@ class HeroAdventureCtrl extends GameCtrl
         $calc->setFrom($this->session->hero->hero['kid']);
         $calc->setTo($row['kid']);
         $calc->hasHero();
-        $calc->setMinSpeed($helper->calcTotalSpeed($this->session->getRace(), $this->inventory['horse'], $this->inventory['shoes']));
+        $calc->setMinSpeed($helper->calcAdventureSpeed($this->session->getRace(), $this->inventory['horse'], $this->inventory['shoes']));
         $calc->setLeftHand($this->inventory['leftHand']);
         $calc->setShoes($this->inventory['shoes']);
         $calc->setArtefactEffect($this->artEffect);

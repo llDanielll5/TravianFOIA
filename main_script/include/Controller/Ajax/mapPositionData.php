@@ -61,7 +61,7 @@ class mapPositionData extends AjaxBase
         }
         $db = DB::getInstance();
         $m = new KarteModel();
-        $return = $db->query("SELECT * FROM `wdata` WHERE (x BETWEEN '" . $x1 . "' AND '" . $x2 . "') AND (y BETWEEN '" . $y1 . "' AND '" . $y2 . "') ORDER BY id ASC");
+        $return = $db->query("SELECT wdata.*, units.u1, units.u2, units.u3, units.u4, units.u5, units.u6, units.u7, units.u8, units.u9, units.u10 FROM wdata LEFT JOIN units ON units.kid = wdata.id AND wdata.oasistype > 0 AND wdata.occupied = 0 WHERE (x BETWEEN '" . $x1 . "' AND '" . $x2 . "') AND (y BETWEEN '" . $y1 . "' AND '" . $y2 . "') ORDER BY wdata.id ASC");
         $cap_kid = Formulas::xy2kid(0, 0);
         $wwPlansReleased = ArtefactsModel::wwPlansReleased();
         while ($row = $return->fetch_assoc()) {
@@ -104,7 +104,7 @@ class mapPositionData extends AjaxBase
                 }
                 $report = $this->getReport($row['id']);
                 if (!$row['occupied']) {
-                    $tile['text'] = '&#x202d;<span class="coordinates coordinatesWrapper"><span class="coordinateX">(&#x202d;&#x202d;' . $row['x'] . '&#x202c;&#x202c;</span><span class="coordinatePipe">|</span><span class="coordinateY">&#x202d;&#x202d;' . $row['y'] . '&#x202c;&#x202c;)</span></span>&#x202d;<br>' . $oasisEffect . $report;
+                    $tile['text'] = '&#x202d;<span class="coordinates coordinatesWrapper"><span class="coordinateX">(&#x202d;&#x202d;' . $row['x'] . '&#x202c;&#x202c;</span><span class="coordinatePipe">|</span><span class="coordinateY">&#x202d;&#x202d;' . $row['y'] . '&#x202c;&#x202c;)</span></span>&#x202d;<br>' . $oasisEffect . $this->getNatureTooltip($row) . $report;
                 } else {
                     $owner = $m->getOasisOwner($row['id']);
                     $allianceTag = '';
@@ -119,6 +119,21 @@ class mapPositionData extends AjaxBase
             }
         }
         $return->free();
+    }
+
+    private function getNatureTooltip($row)
+    {
+        $troops = [];
+        for ($slot = 1; $slot <= 10; ++$slot) {
+            $count = (int) $row['u' . $slot];
+            if ($count > 0) {
+                $name = T('Troops', nrToUnitId($slot, 4) . '.title');
+                $troops[] = number_format_x($count) . ' ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+            }
+        }
+        $label = T('map', 'natureTroops');
+        $details = $troops ? implode('<br>', $troops) : T('map', 'noNatureTroops');
+        return '<br><strong>' . $label . '</strong><br>' . $details;
     }
 
     public function getReport($kid)

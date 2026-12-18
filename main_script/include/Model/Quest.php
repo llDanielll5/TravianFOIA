@@ -1486,7 +1486,7 @@ class Quest
 
     public function isFullyCompleted()
     {
-        if (Session::getInstance()->getQuest() == '-1') {
+        if ($this->getTutorial() == '-1') {
             return TRUE;
         }
 
@@ -1504,6 +1504,9 @@ class Quest
 
     public function getTutorial()
     {
+        if (defined('LOCAL_GAME') && LOCAL_GAME) {
+            return '-1';
+        }
         return Session::getInstance()->getQuest();
     }
 

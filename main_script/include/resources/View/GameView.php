@@ -480,7 +480,7 @@ class GameView
                     $showExtendButton = TRUE;
                 }
                 if ($this->session->protectionTill() < time()) {
-                    $return .= 'Pending.';
+                    $return .= T("inGame", "infoBox.pending", "Pending.");
                     break;
                 }
                 $return .= sprintf(T("inGame", "infoBox.protection"), appendTimer($this->session->protectionTill() - time()));
@@ -491,7 +491,7 @@ class GameView
                 break;
             case 7:
                 if ($config->timers->lastMedalsGiven < time()) {
-                    $return .= 'Pending.';
+                    $return .= T("inGame", "infoBox.pending", "Pending.");
                     break;
                 }
                 $return .= sprintf(T("inGame", "infoBox.MedalsWillBeGivenIn"),
@@ -499,7 +499,7 @@ class GameView
                 break;
             case 8:
                 if ($config->timers->ArtifactsReleaseTime < time()) {
-                    $return .= 'Pending.';
+                    $return .= T("inGame", "infoBox.pending", "Pending.");
                     break;
                 }
                 $return .= sprintf(T("inGame", "infoBox.ArtifactsWillBeReleasedIn"),
@@ -507,7 +507,7 @@ class GameView
                 break;
             case 9:
                 if ($config->timers->wwPlansReleaseTime < time()) {
-                    $return .= 'Pending.';
+                    $return .= T("inGame", "infoBox.pending", "Pending.");
                     break;
                 }
                 $return .= sprintf(T("inGame",
@@ -516,7 +516,7 @@ class GameView
                 break;
             case 10:
                 if ($config->timers->AutoFinishTime < time()) {
-                    $return .= 'Pending.';
+                    $return .= T("inGame", "infoBox.pending", "Pending.");
                     break;
                 }
                 $return .= sprintf(T("inGame", "infoBox.AutoFinishTime"),
@@ -524,7 +524,7 @@ class GameView
                 break;
             case 11:
                 if ($row['showTo'] < time()) {
-                    $return .= 'Pending.';
+                    $return .= T("inGame", "infoBox.pending", "Pending.");
                     break;
                 }
                 $return .= sprintf(T("inGame", "The account will be deleted in"), appendTimer($row['showTo'] - time()));
@@ -976,6 +976,10 @@ class GameView
     private
     function renderQuest()
     {
+        if (defined('LOCAL_GAME') && LOCAL_GAME) {
+            $this->vars['sidebarAfterContent'] .= '<a class="progress-task-entry" href="/tasks.php">Tarefas de progresso</a>';
+            return;
+        }
         $quest = Quest::getInstance();
         if ($quest->isFullyCompleted()) {
             return;

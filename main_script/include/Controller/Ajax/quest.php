@@ -17,6 +17,12 @@ class Quest extends AjaxBase
 {
     public function dispatch()
     {
+        $task = $_REQUEST['questTutorialId'] ?? '';
+        if (defined('LOCAL_GAME') && LOCAL_GAME
+            && (!is_string($task) || strpos($task, 'AchievementQuest') !== 0)) {
+            $this->error('Acesse Tarefas de progresso pelo menu da aldeia.', 404);
+            return;
+        }
         $quest = \Model\Quest::getInstance();
         $db = DB::getInstance();
         $session = Session::getInstance();

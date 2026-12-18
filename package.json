@@ -1,0 +1,9 @@
+{
+  "name": "travian-foia",
+  "private": true,
+  "scripts": {
+    "start": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./start-game.ps1",
+    "hamachi": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./start-game.ps1 -BindAddress",
+    "db:setup": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./setup-mysql-local.ps1"
+  }
+}

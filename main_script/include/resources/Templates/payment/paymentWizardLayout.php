@@ -106,7 +106,7 @@
 			</ul>
 		</div>
 		<div class="headerPlayerInfo">
-			<?php if($vars['class'] == "buyGold"):?>
+			<?php if($vars['class'] == "buyGold" && empty($vars['paymentUnavailable'])):?>
 			<div id="locationSelector">
 				<?=T("PaymentWizard", "Location"); ?>:
 				<select name="location" class="buyGoldLocation">

@@ -23,7 +23,7 @@ if (!(Test-Path $data)) {
     @("ALTER USER 'root'@'localhost' IDENTIFIED BY '$rootPassword';", "CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'admin123';", "GRANT ALL ON travian_local_main.* TO 'admin'@'%';", "GRANT ALL ON travian_local_world.* TO 'admin'@'%';") | Set-Content -Encoding ASCII $init
 }
 if (!(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue)) {
-    $options = @('--no-defaults', "--datadir=`"$data`"", "--port=$port", '--mysqlx=OFF', '--bind-address=0.0.0.0', '--sql-mode=NO_ENGINE_SUBSTITUTION', '--lower-case-table-names=1')
+    $options = @('--no-defaults', "--datadir=`"$data`"", "--port=$port", '--mysqlx=OFF', '--bind-address=127.0.0.1', '--sql-mode=NO_ENGINE_SUBSTITUTION', '--lower-case-table-names=1')
     if (Test-Path $init) { $options += "--init-file=`"$init`"" }
     $process = Start-Process -FilePath $server -ArgumentList $options -WindowStyle Hidden -PassThru
     for ($i=0; $i -lt 60; $i++) {

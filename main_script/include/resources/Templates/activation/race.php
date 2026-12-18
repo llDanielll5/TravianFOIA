@@ -1,3 +1,53 @@
+<?php $showAllTribes = count($vars['tribes']) > 3; ?>
+<style>
+    #vid .boxes-contents { color: #29241b; }
+    #vid .vidSelect .kind button.vid {
+        display: block;
+        box-sizing: content-box;
+        border: 0;
+        background-color: transparent;
+    }
+    #vid .vidSelect .kind button.vid:focus-visible { outline: 2px solid #29241b; }
+    #vid .all-tribes {
+        height: auto;
+        max-width: 100%;
+    }
+    #vid .all-tribes .kind {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        float: none;
+        width: auto;
+        margin-bottom: 12px;
+    }
+    #vid .all-tribes .kind button.vid {
+        width: 88px;
+        height: auto;
+        min-height: 56px;
+        border: 1px solid #aa9779;
+        border-radius: 5px;
+        background: #f6eddc;
+        color: #29241b;
+    }
+    #vid .all-tribes .kind button.vid[aria-pressed="true"] {
+        border-color: #875711;
+        background-color: #ffe2a7;
+    }
+    #vid .all-tribes .kind img {
+        display: block;
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+        margin: 0 auto 2px;
+    }
+    #vid .all-tribes .description-container {
+        box-sizing: border-box;
+        max-width: 100%;
+        width: 436px;
+        height: 252px;
+    }
+    #vid .all-tribes .bubble { display: none; }
+</style>
 <div id="vid">
     <div class="ffBug"></div>
     <div class="greenbox boxVidInfo ">
@@ -19,65 +69,48 @@
         <div class="boxes-contents cf">
             <div class="content">
                 <form method="post" action="activate.php?page=vid">
-                    <input type="hidden" name="vid" value="">
+                    <input type="hidden" name="vid" value="<?=$vars['vid'];?>">
 
                     <div class="container">
                         <div class="vidDescription"><?=T("activation", "pleaseChooseATribe");?>
                             <br><?=T("activation", "vidDescription");?></div>
-                        <div class="vidSelect">
+                        <div class="vidSelect<?=$showAllTribes ? ' all-tribes' : '';?>">
                             <div class="kind">
-                                <div id="vid3" class="vid vid3 vid3Active"></div>
-                                <div id="vid1" class="vid vid1 "></div>
-                                <div id="vid2" class="vid vid2"></div>
+                                <?php foreach ($vars['tribes'] as $tribe):
+                                    $tribeName = htmlspecialchars(T("Global", "races." . $tribe), ENT_QUOTES, 'UTF-8'); ?>
+                                    <button type="button" id="vid<?=$tribe;?>" data-tribe="<?=$tribe;?>"
+                                            class="vid vid<?=$tribe;?><?=$tribe == $vars['vid'] ? " vid{$tribe}Active" : '';?>"
+                                            aria-label="<?=$tribeName;?>"
+                                            aria-pressed="<?=$tribe == $vars['vid'] ? 'true' : 'false';?>">
+                                        <?php if ($showAllTribes): ?>
+                                            <img src="img/tribes/v<?=$tribe;?>.png" alt="">
+                                            <?=$tribeName;?>
+                                        <?php endif; ?>
+                                    </button>
+                                <?php endforeach; ?>
                             </div>
                             <div class="description-container">
-                                <div class="description vid1 vid1Highlight" style="display: none; ">
-                                    <div class="bubble"></div>
-                                    <div class="text">
-                                        <div class="headline"><?=T("Global", "races.1");?></div>
+                                <?php foreach ($vars['tribes'] as $tribe):
+                                    $attributes = T($tribe >= 6 ? 'ActivationNew' : 'activation', "race{$tribe}_attributes");
+                                    ?>
+                                    <div class="description vid<?=$tribe;?> vid<?=$tribe;?>Highlight"
+                                         data-tribe-description="<?=$tribe;?>"
+                                         style="display: <?=$vars['vid'] == $tribe ? 'block' : 'none';?>;">
+                                        <div class="bubble"></div>
                                         <div class="text">
+                                            <div class="headline"><?=T("Global", "races." . $tribe);?></div>
                                             <div class="special"><?=T("activation", "attributes");?>:</div>
                                             <ul>
-                                                <li><?=T("activation", "race1_attributes.0");?><br></li>
-                                                <li><?=T("activation", "race1_attributes.1");?><br></li>
-                                                <li><?=T("activation", "race1_attributes.2");?></li>
-                                                <li><?=T("activation", "race1_attributes.3");?></li>
+                                                <?php foreach ($attributes as $attribute): ?>
+                                                    <li><?=$attribute;?></li>
+                                                <?php endforeach; ?>
                                             </ul>
                                         </div>
+                                        <?php if ($tribe <= 3): ?>
+                                            <div class="avatar vid<?=$tribe;?>"></div>
+                                        <?php endif; ?>
                                     </div>
-                                    <div class="avatar vid1 vid1Highlight"></div>
-                                </div>
-                                <div class="description vid2 vid2Highlight" style="display: none; ">
-                                    <div class="bubble"></div>
-                                    <div class="text">
-                                        <div class="headline"><?=T("Global", "races.2");?></div>
-                                        <div class="text">
-                                            <div class="special"><?=T("activation", "attributes");?>:</div>
-                                            <ul>
-                                                <li><?=T("activation", "race2_attributes.0");?><br></li>
-                                                <li><?=T("activation", "race2_attributes.1");?></li>
-                                                <li><?=T("activation", "race2_attributes.2");?></li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    <div class="avatar vid2"></div>
-                                </div>
-                                <div class="description vid3 vid3Active" style="display: block; ">
-                                    <div class="bubble"></div>
-                                    <div class="text">
-                                        <div class="headline"><?=T("Global", "races.3");?></div>
-                                        <div class="text">
-                                            <div class="special"><?=T("activation", "attributes");?>:</div>
-                                            <ul>
-                                                <li><?=T("activation", "race3_attributes.0");?><br></li>
-                                                <li><?=T("activation", "race3_attributes.1");?><br></li>
-                                                <li><?=T("activation", "race3_attributes.2");?><br></li>
-                                                <li><?=T("activation", "race3_attributes.3");?></li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    <div class="avatar vid3 vid3Active"></div>
-                                </div>
+                                <?php endforeach; ?>
                             </div>
                             <div class="clear"></div>
                         </div>
@@ -96,45 +129,29 @@
                                 <div class="button-content"><?=T("activation", "submitKind");?></div>
                             </div>
                         </button>
-                        <script type="text/javascript">
-                            jQuery(function() {
-                                if (jQuery('#submitKind')) {
-                                    jQuery('#submitKind').click(function (event) {
-                                        jQuery(window).trigger('buttonClicked', [this, {
-                                            "type": "submit",
-                                            "value": "<?=T("activation", "submitKind");?>",
-                                            "name": "s1",
-                                            "id": "submitKind",
-                                            "class": "green ",
-                                            "title": "",
-                                            "confirm": "",
-                                            "onclick": ""
-                                        }]);
-                                    });
-                                }
-                            });
-                        </script>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
-<script type="text/javascript">
-    var vid = new Travian.Game.Vid('vid3');
-</script>
-<div id="tpixeliframe_loading" style="display: none; z-index: 1000; position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; background-color:#000; opacity:0.4; -moz-opacity:0.4; FILTER:progid:DXImageTransform.Microsoft.Alpha(opacity=40);"></div>
-<script type="text/javascript">
-    //<!--
-    var tg_load_handler = function() {
-        document.getElementById("tpixeliframe_loading").style.display = "none";
-    };
-    setTimeout(tg_load_handler, 1000);
+<script>
+    (() => {
+        const form = document.querySelector('#vid form');
+        const buttons = form.querySelectorAll('[data-tribe]');
+        const descriptions = form.querySelectorAll('[data-tribe-description]');
 
-    window.onload = function() {
-        tg_iframe = document.getElementById("tpixeliframe");
-        tg_iframe.onload = tg_load_handler;
-    };
-    document.getElementById("tpixeliframe_loading").style.display = "block";
-    //-->
+        buttons.forEach(button => button.addEventListener('click', () => {
+            const tribe = button.dataset.tribe;
+            form.elements.vid.value = tribe;
+            buttons.forEach(option => {
+                const selected = option === button;
+                option.classList.toggle('vid' + option.dataset.tribe + 'Active', selected);
+                option.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+            descriptions.forEach(description => {
+                description.style.display = description.dataset.tribeDescription === tribe ? 'block' : 'none';
+            });
+        }));
+    })();
 </script>

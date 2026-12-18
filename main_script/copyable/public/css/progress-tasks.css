@@ -1,0 +1,116 @@
+.mobile-game .progress-task-entry {
+    background: #eaf3ed;
+    border: 1px solid #c8d5cd;
+    border-radius: .35rem;
+    box-sizing: border-box;
+    color: #21352e;
+    display: block;
+    font-weight: 700;
+    padding: .85rem 1rem;
+    pointer-events: auto;
+    width: 100%;
+}
+
+.progress-tasks {
+    --task-accent: #2c6655;
+    --task-border: #c8d5cd;
+    color: #21352e;
+    padding: 1rem;
+}
+
+.progress-tasks-tabs,
+.progress-tasks-rewards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.progress-tasks-tabs a {
+    border: 1px solid var(--task-border);
+    border-radius: .35rem;
+    padding: .65rem .85rem;
+}
+
+.progress-tasks-tabs a[aria-current="page"],
+.progress-task button {
+    background: var(--task-accent);
+    color: white;
+}
+
+.progress-tasks-rewards,
+.progress-tasks-notice {
+    background: #eaf3ed;
+    border-radius: .35rem;
+    padding: .8rem;
+}
+
+.progress-tasks .progress-task-list {
+    display: grid;
+    gap: .55rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.progress-task {
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--task-border);
+    border-radius: .35rem;
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: .85rem;
+}
+
+.progress-task-ready {
+    border-left: .3rem solid var(--task-accent);
+}
+
+.progress-task-name {
+    font-weight: 700;
+}
+
+.progress-task p {
+    margin: .25rem 0;
+}
+
+.progress-task button {
+    border: 0;
+    border-radius: .35rem;
+    cursor: pointer;
+    min-height: 2.5rem;
+    padding: .4rem .8rem;
+}
+
+.progress-task-meter {
+    display: grid;
+    gap: .25rem;
+    text-align: right;
+}
+
+.progress-task progress {
+    accent-color: var(--task-accent);
+    width: clamp(3rem, 16vw, 7rem);
+}
+
+.progress-task-pages {
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+@media (max-width: 480px) {
+    .progress-tasks {
+        padding: .55rem;
+    }
+
+    .progress-task {
+        align-items: start;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .progress-task-meter {
+        justify-items: start;
+    }
+}

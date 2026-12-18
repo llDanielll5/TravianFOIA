@@ -268,6 +268,9 @@ class VillageModel
     public function captureVillage($uid, $kid, $pop, $newUid, $newUidPop, $newRace, $expandedFrom)
     {
         $db = DB::getInstance();
+        if (defined('LOCAL_GAME') && LOCAL_GAME) {
+            (new ProgressTasks())->beforeCapture($kid);
+        }
         if(getCustom('removeVillageFromFarmListOnCapture')){
             $db->query("DELETE FROM raidlist WHERE kid=$kid");
         }
