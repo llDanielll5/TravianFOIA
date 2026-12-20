@@ -1,7 +1,10 @@
 <div class="warsim">
     <?php use Game\Formulas;
 
-    if (isset($vars['response'])): ?>
+    if (isset($vars['error'])): ?>
+        <p class="errorMessage"><?= $vars['error']; ?></p>
+    <?php endif; ?>
+    <?php if (isset($vars['response'])): ?>
         <h4 class="round"><?=T("combat", "attack_type"); ?>
             : <?=T("combat", "attack_types." . $vars['response']['attack_type']); ?></h4>
         <?php if (isset($vars['response'][0]['info']['loy'])): ?>

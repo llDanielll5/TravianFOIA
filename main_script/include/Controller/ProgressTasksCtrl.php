@@ -39,7 +39,7 @@ class ProgressTasksCtrl extends GameCtrl
         $notice = $_SESSION['progressTaskNotice'] ?? '';
         unset($_SESSION['progressTaskNotice']);
         $this->view = new GameView();
-        $this->view->vars['titleInHeader'] = 'Tarefas de progresso';
+        $this->view->vars['titleInHeader'] = 'Tarefas';
         $this->view->vars['contentCssClass'] = 'progress-tasks-page';
         $this->view->vars['content'] = PHPBatchView::render('tasks/progress', [
             'groups' => $groups,

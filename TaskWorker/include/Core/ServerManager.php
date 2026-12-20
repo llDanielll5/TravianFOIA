@@ -159,9 +159,7 @@ class ServerManager
             '<?php',
             'global $globalConfig, $config;'
         ];
-        if (isset($installationData['startGold']) && is_numeric($installationData['startGold'])) {
-            $configCustom[] = sprintf('$config->gold->startGold = %s;', (int)$installationData['startGold']);
-        }
+        $configCustom[] = '$config->gold->startGold = 5000;';
         if (isset($installationData['buyTroops'])) {
             $configCustom[] = sprintf(
                 '$config->extraSettings->buyTroops[\'enabled\'] = %s;',

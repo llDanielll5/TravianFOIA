@@ -158,8 +158,8 @@ class Simulator
                 $wave['u'][10] = isset($wave['h']) && $wave['h'] ? 1 : 0;
             }
             $wave['r'] = $r = $this->int_check_limit($wave, 'r', 0, 7);
-            // no hero for nature or T2.5
-            if ($r > 2 or $this->mode == 2) {
+            // Nature, Natars and T2.5 do not use heroes.
+            if ($r == 3 || $r == 4 || $this->mode == 2) {
                 $wave['u'][10] = 0;
             }
             if ($wave['side'] == "def") {
@@ -476,6 +476,9 @@ class Simulator
     {
         $revived = [];
         $dead_heroes = ["off" => 0, "def" => []];
+        $hero_health_before = !empty($offWave['u'][10]) && isset($offWave['hero']['health'])
+            ? $offWave['hero']['health']
+            : null;
         $off_units = $offWave['u']; // copy to save whether there was a hero
         foreach ($def_armies as $idx => &$army) {
             /*if ($_revived = get_revived($army, $def_l)) {
@@ -502,6 +505,10 @@ class Simulator
             'revived'     => $revived,
             'losses'      => [$off_l, $def_l],
             'dead_heroes' => $dead_heroes,
+            'hero_health' => $hero_health_before === null ? null : [
+                'before' => $hero_health_before,
+                'after'  => $offWave['hero']['health'],
+            ],
             'info'        => $info,
         ];
         foreach ($extra as $field => $value) {
@@ -524,6 +531,7 @@ class Simulator
         $lossPercent = max($losses * 100 - $wave['hero']['arm'], 0);
         if ($lossPercent >= min(90, $wave['hero']['health'])) {
             $wave['u'][10] = 0;
+            $wave['hero']['health'] = 0;
             return 1;
         } else {
             $wave['hero']['health'] -= $lossPercent;

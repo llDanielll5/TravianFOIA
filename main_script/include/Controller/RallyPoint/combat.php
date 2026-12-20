@@ -238,11 +238,12 @@ class combat
             for ($i = 1; $i <= 10; ++$i) {
                 $sum += $this->output['attacker']['units'][$i - 1]['number'];
             }
-            if (!$sum) {
+            if (!$sum && !$this->output['attacker']['hero']) {
+                $this->output['error'] = T("combat", "noAttackerUnits");
                 goto output;
             }
             $spyCount = $this->output['attacker']['units'][Formulas::getSpyId($this->output['attacker']['race']) - 1]['number'];
-            if ($sum - $spyCount == 0) {
+            if ($sum > 0 && $sum == $spyCount && !$this->output['attacker']['hero']) {
                 $attack_type = 1;
             }
             if ($this->output['defender']['wallId'] > 0) {
@@ -367,7 +368,15 @@ class combat
                     nrToUnitId($i, $this->output['attacker']['race']) . '.title') . '" title="' . T("Troops",
                     nrToUnitId($i, $this->output['attacker']['race']) . '.title') . '"></td>';
         }
-        return PHPBatchView::render('combat/troopsTable',
+        $heroHealth = $this->output['response'][0]['hero_health'];
+        if ($heroHealth !== null) {
+            $heroName = T("Troops", "hero.title");
+            $heroLost = !empty($this->output['response'][0]['dead_heroes']['off']);
+            $units .= '<td><img src="img/x.gif" class="unit uhero" alt="' . $heroName . '" title="' . $heroName . '"></td>';
+            $values .= '<td>1</td>';
+            $losses .= '<td' . ($heroLost ? '' : ' class="none"') . '>' . ($heroLost ? '1' : '0') . '</td>';
+        }
+        $table = PHPBatchView::render('combat/troopsTable',
             [
                 "isAttacker" => TRUE,
                 "race"       => $this->output['attacker']['race'],
@@ -375,6 +384,17 @@ class combat
                 "Troops"     => $values,
                 "Loses"      => $losses,
             ]);
+        if ($heroHealth !== null) {
+            $healthBefore = number_format_x((int)round($heroHealth['before']));
+            $healthAfter = number_format_x((int)round($heroHealth['after']));
+            if ($heroHealth['before'] > $heroHealth['after']) {
+                $table .= '<p>' . sprintf(T("combat", "heroHealthReduced"), $healthBefore, $healthAfter) . '</p>';
+            }
+            $table .= '<p>' . ($heroHealth['after'] > 0
+                    ? sprintf(T("combat", "heroSurvived"), $healthAfter)
+                    : T("combat", "heroDied")) . '</p>';
+        }
+        return $table;
     }
 
     public function getDefenderTable()

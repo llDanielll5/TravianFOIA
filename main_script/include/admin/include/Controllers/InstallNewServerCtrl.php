@@ -173,7 +173,7 @@ class InstallNewServerCtrl
             'roundLength' => 1,
             'mapSize' => 200,
             'isPromoted' => 0,
-            'startGold' => 0,
+            'startGold' => 5000,
             'buyTroops' => 0,
             'buyTroopsInterval' => 0,
             'buyResources' => 0,
@@ -390,13 +390,6 @@ class InstallNewServerCtrl
             $this->vars['formData']['mapSize'] = (int)trim($_POST['mapSize']);
             if (!in_array($_POST['mapSize'], array_keys($this->vars['data']['mapSize']))) {
                 $this->vars['errors'][] = 'Map size is invalid.';
-                $errors++;
-            }
-        }
-        if (isset($_POST['startGold'])) {
-            $this->vars['formData']['startGold'] = (int)trim($_POST['startGold']);
-            if (!is_numeric($_POST['startGold'])) {
-                $this->vars['errors'][] = 'Start gold is invalid.';
                 $errors++;
             }
         }

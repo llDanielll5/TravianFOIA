@@ -160,7 +160,7 @@ if (isset($vars['installQueued']) && $vars['installQueued']): ?>
                     <td>Start gold</td>
                     <td>
                         <input class="fm fm60" type="number" name="startGold" required
-                               value="<?= $vars['formData']['startGold']; ?>">
+                               value="5000" readonly>
                     </td>
                 </tr>
                 <tr>

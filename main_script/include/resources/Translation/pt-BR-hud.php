@@ -27,6 +27,28 @@ return [
         'occupiedOasis' => 'Oásis ocupado',
         'loadingData' => 'Carregando…',
     ],
+    'Global' => [
+        'NatureName' => 'Natureza',
+        'races' => [4 => 'Natureza'],
+    ],
+    'Troops' => [
+        31 => ['title' => 'Rato'],
+        32 => ['title' => 'Aranha'],
+        33 => ['title' => 'Cobra'],
+        34 => ['title' => 'Morcego'],
+        35 => ['title' => 'Javali'],
+        36 => ['title' => 'Lobo'],
+        37 => ['title' => 'Urso'],
+        38 => ['title' => 'Crocodilo'],
+        39 => ['title' => 'Tigre'],
+        40 => ['title' => 'Elefante'],
+    ],
+    'combat' => [
+        'noAttackerUnits' => 'Informe ao menos uma tropa atacante para calcular a batalha.',
+        'heroHealthReduced' => 'A vida do herói diminuiu de %s para %s.',
+        'heroSurvived' => 'O herói sobreviveu com %s de vida.',
+        'heroDied' => 'O herói morreu na batalha.',
+    ],
     'Dorf1' => [
         'movements' => [
             'incoming' => 'Tropas chegando',

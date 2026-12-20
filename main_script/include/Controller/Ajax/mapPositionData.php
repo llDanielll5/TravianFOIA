@@ -9,6 +9,7 @@ use Game\Formulas;
 use Model\ArtefactsModel;
 use Model\BerichteModel;
 use Model\KarteModel;
+use Model\OasesModel;
 use Model\WonderOfTheWorldModel;
 
 class mapPositionData extends AjaxBase
@@ -67,6 +68,22 @@ class mapPositionData extends AjaxBase
         while ($row = $return->fetch_assoc()) {
             if ($row['id'] == $cap_kid && !$wwPlansReleased) {
                 $row['occupied'] = FALSE;
+            }
+            if ($row['oasistype'] && !$row['occupied']) {
+                $hasNatureTroops = false;
+                for ($slot = 1; $slot <= 10; ++$slot) {
+                    if ((int)$row['u' . $slot] > 0) {
+                        $hasNatureTroops = true;
+                        break;
+                    }
+                }
+                if (!$hasNatureTroops) {
+                    OasesModel::oasesTrain((int)$row['id']);
+                    $units = $db->query("SELECT u1, u2, u3, u4, u5, u6, u7, u8, u9, u10 FROM units WHERE kid=" . (int)$row['id'])->fetch_assoc();
+                    if ($units) {
+                        $row = array_merge($row, $units);
+                    }
+                }
             }
             $tile =& $this->response['data']['tiles'][];
             $tile['position']['x'] = $row['x'];

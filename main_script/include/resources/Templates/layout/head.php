@@ -25,9 +25,7 @@ use Core\Helper\PreferencesHelper;
         <link href="css/mobile-game.css?v=night2" rel="stylesheet" type="text/css"/>
         <link href="css/game-art.css" rel="stylesheet" type="text/css"/>
     <?php endif; ?>
-    <?php if (defined('LOCAL_GAME') && LOCAL_GAME): ?>
-        <link href="/css/progress-tasks.css" rel="stylesheet" type="text/css"/>
-    <?php endif; ?>
+    <link href="/css/progress-tasks.css?v=missions-layout-2" rel="stylesheet" type="text/css"/>
 
     <script type="text/javascript">
         window.ajaxToken = '<?=(isset($vars['ajaxToken']) ? $vars['ajaxToken'] : null);?>';
