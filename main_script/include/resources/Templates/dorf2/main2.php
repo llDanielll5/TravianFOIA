@@ -2,13 +2,24 @@
 $wallTribes = [31 => 'roman', 32 => 'teuton', 33 => 'gaul', 42 => 'egyptian', 43 => 'hun'];
 $direction = strtolower(getDirection());
 $modernBuildings = get_gpack_cdn_mainPage_url() . "img_{$direction}/g/buildings2019/";
+$natarian = \Game\Buildings\NatarianBuildingArt::applies($vars['race']);
 ?>
-<div class="villageMapWrapper buildingsV3 modern-village" data-scene-width="794">
+<div class="villageMapWrapper buildingsV3 modern-village<?= $natarian ? ' natarian-village' : ''; ?>" data-scene-width="794">
     <div id="village_map">
         <?php for($i = 1; $i <= 18; ++$i):?>
         <div class="buildingSlot a<?=$i;?>"></div>
         <?php endfor;?>
         <?php foreach ($vars['maps'] as $index => $map):++$index; ?>
+        <?php if ($natarian && $map['index'] == 40 && isset($wallTribes[$map['item_id']])): ?>
+            <?php $wallArt = \Game\Buildings\NatarianBuildingArt::temporaryWallUrl(); ?>
+            <div class="buildingSlot a40 natarian-wall-slot">
+                <img class="natarian-wall natarian-wall-rear" src="<?= $wallArt; ?>" alt="">
+                <img class="natarian-wall natarian-wall-front" src="<?= $wallArt; ?>" alt="">
+                <a class="natarian-wall-link <?= $map['levelColor']; ?>" href="build.php?id=40<?= $map['fastUP'] ? '&amp;fastUP=1' : ''; ?>"
+                   title="<?= $map['title']; ?>" aria-label="<?= $map['title']; ?>"><?= $map['level']; ?></a>
+            </div>
+            <?php continue; ?>
+        <?php endif; ?>
         <?php if($map['index'] == 40):?>
             <?php if($map['item_id'] == 0):?>
                 <div class="buildingSlot a<?=$map['index'];?> g<?=$map['item_id'];?> bottom" title="<?=htmlspecialchars($map['title']);?>">
@@ -206,7 +217,13 @@ $modernBuildings = get_gpack_cdn_mainPage_url() . "img_{$direction}/g/buildings2
                     <?php endif;?>
                 </div>
             <?php endif;?>
-            <?php if (in_array($map['item_id'], [41, 44, 45]) || ($map['item_id'] == 40 && $map['level'] >= 20)): ?>
+            <?php $art = \Game\Buildings\NatarianBuildingArt::url($vars['race'], $map['item_id'], 'map', $map['level']); ?>
+            <?php if ($art !== null): ?>
+                <a class="modern-building-link natarian-building-link" href="build.php?id=<?= $map['item_id'] == 40 ? 99 : $map['index']; ?><?= $map['fastUP'] ? '&amp;fastUP=1' : ''; ?>"
+                   aria-label="<?= $map['title']; ?>">
+                    <img src="<?= $art; ?>" class="building <?= $map['class']; ?> natarian-building" alt="">
+                </a>
+            <?php elseif (in_array($map['item_id'], [41, 44, 45]) || ($map['item_id'] == 40 && $map['level'] >= 20)): ?>
                 <a class="modern-building-link" href="build.php?id=<?=$map['item_id'] == 40 ? 99 : $map['index'];?><?=$map['fastUP'] ? '&amp;fastUP=1' : '';?>"
                    aria-label="<?=$map['title'];?>">
                     <img src="img/x.gif" class="building <?=$map['class'];?> <?=$vars['buildingTribe'];?>" alt="">
@@ -214,7 +231,9 @@ $modernBuildings = get_gpack_cdn_mainPage_url() . "img_{$direction}/g/buildings2
             <?php else: ?>
                 <img src="img/x.gif" class="building <?=$map['class'];?> <?=$vars['buildingTribe'];?>" alt="">
             <?php endif; ?>
-            <?php if($map['item_id'] == 0):?>
+            <?php if ($art !== null): ?>
+                <?php // The new sprite uses its own link rather than the original silhouette. ?>
+            <?php elseif($map['item_id'] == 0):?>
                 <?php if($map['index'] == 39):?>
                     <svg width="120" height="180" viewBox="0 0 120 180" preserveAspectRatio="none" class="buildingShape g16e">
                         <g class="clickShape">

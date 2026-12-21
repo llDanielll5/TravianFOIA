@@ -30,6 +30,9 @@ class ActivateCtrl extends OutOfGameCtrl
         if (!getGame("allowNewTribes")) {
             $this->availableTribes = [3, 1, 2];
         }
+        if (defined('CHRONICLES_WAR') && CHRONICLES_WAR) {
+            $this->availableTribes[] = 5;
+        }
         $this->useNewActivation = is_new_gpack();
         $config = Config::getInstance();
         if ($config->dynamic->maintenance == TRUE) {
@@ -99,7 +102,7 @@ class ActivateCtrl extends OutOfGameCtrl
 
     public function race()
     {
-        if ($this->useNewActivation) {
+        if ($this->useNewActivation && !(defined('LOCAL_GAME') && LOCAL_GAME)) {
             $this->view->vars['titleInHeader'] = T("ActivationNew", "Select your tribe");
             $this->view->vars['content'] = PHPBatchView::render('activationNew/race', ['tribes' => $this->availableTribes]);
         } else {
@@ -133,7 +136,7 @@ class ActivateCtrl extends OutOfGameCtrl
             $tribeName = T("Global", "races." . $tribe);
             $view->vars = [
                 "vid"         => $tribe,
-                "vidSelected" => in_array($tribe, [6, 7], true)
+                "vidSelected" => in_array($tribe, [5, 6, 7], true)
                     ? sprintf(T("activation", "selectedTribe"), $tribeName)
                     : sprintf(T("activation", "selectedRace"), $tribeName, T("activation", "race_helpers." . $tribe)),
             ];
@@ -198,7 +201,7 @@ class ActivateCtrl extends OutOfGameCtrl
             $this->activationRow['email'],
             $this->getTribe(),
             $kid);
-        $result = $register->createBaseVillage($uid, $this->activationRow['name'], $this->getTribe(), $kid);
+        $result = $register->createBaseVillage($uid, $this->activationRow['name'], $this->getTribe(), $kid, true);
         if (!$result) {
             $db->rollback();
             return;

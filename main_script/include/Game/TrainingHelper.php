@@ -177,7 +177,7 @@ class TrainingHelper
         // trapped settlers/chiefs calculation required
         $settlerslots = ($maxslots * 3) - $settlers - ($chiefs * 3);
         $chiefslots = $maxslots - $chiefs - floor(($settlers + 2) / 3);
-        $cost = Formulas::uTrainingCost(nrToUnitId(10, Session::getInstance()->getRace()));
+        $cost = Formulas::uTrainingCost(nrToUnitId(10, Session::getInstance()->getRace()), false, Session::getInstance()->getPlayerId());
         $can = [];
         foreach ($village->getCurrentResources(-1, TRUE) as $r => $v) {
             $can[$r] = floor($v / $cost[$r]);
@@ -188,7 +188,7 @@ class TrainingHelper
         if ($nr == 10) {
             return $calc ? $settlerslots : min($can);
         }
-        $cost = Formulas::uTrainingCost(nrToUnitId(9, Session::getInstance()->getRace()));
+        $cost = Formulas::uTrainingCost(nrToUnitId(9, Session::getInstance()->getRace()), false, Session::getInstance()->getPlayerId());
         $can = [];
         foreach ($village->getCurrentResources(-1, TRUE) as $r => $v) {
             $can[$r] = floor($v / $cost[$r]);
@@ -266,12 +266,12 @@ class TrainingHelper
         // trapped settlers/chiefs calculation required
         $settlerslots = ($maxslots * 3) - $settlers - ($chiefs * 3);
         $chiefslots = $maxslots - $chiefs - floor(($settlers + 2) / 3);
-        $cost = Formulas::uTrainingCost(nrToUnitId(10, Session::getInstance()->getRace()));
+        $cost = Formulas::uTrainingCost(nrToUnitId(10, Session::getInstance()->getRace()), false, Session::getInstance()->getPlayerId());
         $can = min(floor(array_sum($village->getCurrentResources(-1, TRUE)) / array_sum($cost)), $settlerslots);
         if ($nr == 10) {
             return $calc ? $settlerslots : (is_array($can) ? min($can) : $can);
         }
-        $cost = Formulas::uTrainingCost(nrToUnitId(9, Session::getInstance()->getRace()));
+        $cost = Formulas::uTrainingCost(nrToUnitId(9, Session::getInstance()->getRace()), false, Session::getInstance()->getPlayerId());
         $can = min(floor(array_sum($village->getCurrentResources()) / array_sum($cost)), $chiefslots);
         if ($nr == 9) {
             return $calc ? $chiefslots : (is_array($can) ? min($can) : $can);
@@ -286,7 +286,7 @@ class TrainingHelper
     {
         $session = Session::getInstance();
         $village = Village::getInstance();
-        $cost = Formulas::uTrainingCost(nrToUnitId($nr, $session->getRace()), $great);
+        $cost = Formulas::uTrainingCost(nrToUnitId($nr, $session->getRace()), $great, $session->getPlayerId());
         return floor(array_sum($village->getCurrentResources()) / array_sum($cost));
     }
 
@@ -294,7 +294,7 @@ class TrainingHelper
     {
         $session = Session::getInstance();
         $village = Village::getInstance();
-        $cost = Formulas::uTrainingCost(nrToUnitId($nr, $session->getRace()), $great);
+        $cost = Formulas::uTrainingCost(nrToUnitId($nr, $session->getRace()), $great, $session->getPlayerId());
         $can = [];
         foreach ($village->getCurrentResources(-1, TRUE) as $r => $v) {
             $can[$r] = floor($v / $cost[$r]);

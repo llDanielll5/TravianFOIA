@@ -577,6 +577,10 @@ class AllianceCtrl extends GameCtrl
 
     private function processAllianceDiplomacy()
     {
+        if (defined('CHRONICLES_WAR') && CHRONICLES_WAR) {
+            $this->view->vars['content'] .= '<p>Os pactos entre alianças estão desativados neste mundo.</p>';
+            return;
+        }
         $view = new PHPBatchView("alliance/diplomacy");
         $db = DB::getInstance();
         if (WebService::isPost() && isset($_POST['dipl']) && $_POST['dipl'] >= 1 && $_POST['dipl'] <= 3) {
@@ -791,4 +795,4 @@ class AllianceCtrl extends GameCtrl
         $view->vars['newlyJoined'] = time() - $this->session->getAllianceJoinTime() <= $max;
         $this->view->vars['content'] .= $view->output();
     }
-} 
+}

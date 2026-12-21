@@ -55,6 +55,7 @@ class Dorf2Ctrl extends GameCtrl
         }
         $this->view->vars['content'] = PHPBatchView::render('dorf2/main2', [
             'isWW' => $village->isWW(),
+            'race' => $this->session->getRace(),
             'buildingTribe' => [1 => 'roman', 2 => 'teuton', 3 => 'gaul', 6 => 'egyptian', 7 => 'hun'][$this->session->getRace()] ?? 'roman',
             'levelsActive' => PreferencesHelper::getPreference("t4level") == 1,
             'onLoadBuildings' => Dispatcher::getInstance()->dispatch("onLoadBuildingsDorfCtrl", FALSE),

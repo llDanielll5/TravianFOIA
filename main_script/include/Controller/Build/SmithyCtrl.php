@@ -46,8 +46,8 @@ class SmithyCtrl extends AnyCtrl
                     (($this->smithy[$nr] + $this->getResearchLevel($nr) + 1) <= $this->building_lvl)
                 ) {
                     $unitId = nrToUnitId($nr, Session::getInstance()->getRace());
-                    $costs = Formulas::uUpgradeCost($unitId, $this->smithy[$nr] + $this->getResearchLevel($nr) + 1);
-                    $duration = Formulas::uUpgradeTime($unitId, $this->smithy[$nr] + $this->getResearchLevel($nr) + 1, $this->building_lvl);
+                    $costs = Formulas::uUpgradeCost($unitId, $this->smithy[$nr] + $this->getResearchLevel($nr) + 1, Session::getInstance()->getPlayerId());
+                    $duration = Formulas::uUpgradeTime($unitId, $this->smithy[$nr] + $this->getResearchLevel($nr) + 1, $this->building_lvl, Session::getInstance()->getPlayerId());
                     $db = DB::getInstance();
                     if ($this->isResearch()) {
                         $lastResearch = $db->fetchScalar("SELECT end_time FROM research WHERE kid=" . Village::getInstance()->getKid() . " AND mode=0");
@@ -116,8 +116,8 @@ class SmithyCtrl extends AnyCtrl
             --$size;
             $unitId = nrToUnitId($nr, Session::getInstance()->getRace());
             $lvl = $cur_lvl + $this->getResearchLevel($nr);
-            $costs = Formulas::uUpgradeCost($unitId, $lvl + 1);
-            $duration = Formulas::uUpgradeTime($unitId, $lvl + 1, $this->building_lvl);
+            $costs = Formulas::uUpgradeCost($unitId, $lvl + 1, Session::getInstance()->getPlayerId());
+            $duration = Formulas::uUpgradeTime($unitId, $lvl + 1, $this->building_lvl, Session::getInstance()->getPlayerId());
             $npc = '';
             if ($lvl >= 20) {
                 $contractLink = '<br /><span class="errorMessage">' . sprintf(T("Smithy", "reachedMaxLvl"), T("Troops", $unitId . ".title")) . '</span>';
@@ -183,4 +183,4 @@ class SmithyCtrl extends AnyCtrl
             $this->smithy[$i] = $smithy['u' . $i];
         }
     }
-} 
+}

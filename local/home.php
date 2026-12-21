@@ -6,13 +6,18 @@ $db = foiaDb();
 $world = foiaWorld();
 $config = $db->query('SELECT worldUniqueId,startTime,installed,maintenance FROM travian_local_world.config LIMIT 1')->fetch();
 $open = $config && $config['installed'] && !$config['maintenance'] && $config['startTime'] <= time();
+$registrationOpen = $open && (bool)$world['registration_open'];
 $error = '';
+$loginError = $_SESSION['home_login_error'] ?? '';
+unset($_SESSION['home_login_error']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim((string)($_POST['username'] ?? ''));
     $email = trim((string)($_POST['email'] ?? ''));
     $password = (string)($_POST['password'] ?? '');
     if (!hash_equals($_SESSION['home_csrf'], (string)($_POST['csrf'] ?? ''))) $error = 'Atualize a página e tente novamente.';
     elseif (!$open) $error = 'Esta rodada ainda não está aberta.';
+    elseif (!$registrationOpen) $error = 'Este mundo está com novos cadastros fechados.';
+    elseif (isset($_POST['world']) && $_POST['world'] !== (string)$config['worldUniqueId']) $error = 'A rodada mudou. Confira o mundo atual e tente novamente.';
     elseif (!preg_match('/^[\p{L}0-9 _-]{3,15}$/uD',$name)) $error = 'Use de 3 a 15 letras, números, espaços, hífens ou sublinhados no nome.';
     elseif (!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>90 || strpbrk($email,"'\\")!==false) $error = 'Informe um e-mail válido.';
     elseif (strlen($password)<8 || strlen($password)>20 || $password!==($_POST['confirmPassword']??'') || filter_var($password,FILTER_SANITIZE_STRING)!==$password) $error = 'Use uma senha de 8 a 20 caracteres, sem aspas ou marcação, e confirme a mesma senha.';
@@ -34,7 +39,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 date_default_timezone_set('America/Sao_Paulo');
 $worlds = [];
-if ($config) $worlds[]=['name'=>$world['name'],'subtitle'=>'Rodada atual','desc'=>$open?'Entre para jogar com a galera.':'Aguarde a abertura do mundo.','status'=>$open?'open':'upcoming','speed'=>$world['speed'].'×','launch'=>date('d/m/Y H:i',$config['startTime']),'theme'=>'classic','url'=>'/login.php'];
-if ($world['status']==='agendado') $worlds[]=['name'=>$world['next_name'],'subtitle'=>'Próxima rodada','desc'=>'Geração agendada pela administração.','status'=>'upcoming','speed'=>$world['next_speed'].'×','launch'=>date('d/m/Y H:i',$world['due']),'theme'=>'speed'];
-$portal=['worlds'=>$worlds,'loginAction'=>'/login.php','registerAction'=>'/home','error'=>$error];
+foreach (array_keys(foiaWorldCatalog()) as $profile) {
+    $local = $profile === FOIA_PROFILE;
+    if (!$local && !foiaWorldReady($profile)) continue;
+    try {
+        $entry = $local ? $world : foiaWorld($profile);
+        $round = $local ? $config : foiaDb($profile)
+            ->query('SELECT worldUniqueId,startTime,installed,maintenance FROM travian_local_world.config LIMIT 1')->fetch();
+    } catch (PDOException $exception) {
+        continue;
+    }
+    if (!$round) continue;
+
+    [, , , $prefix] = foiaProfileSpec($profile);
+    $home = !$local && $profile === 'classic' ? foiaOtherWorldUrl('/home') : $prefix . '/home';
+    $login = !$local && $profile === 'classic' ? foiaOtherWorldUrl('/login.php') : $prefix . '/login.php';
+    $available = $round['installed'] && !$round['maintenance'] && $round['startTime'] <= time();
+    $experimental = $entry['mode'] === 'CHRONICLES_WAR';
+    $worlds[] = [
+        'name' => $entry['name'],
+        'subtitle' => $experimental ? 'Chronicles War (experimental)' : 'Clássico',
+        'desc' => $available ? 'Rodada em andamento.' : ($round['maintenance'] ? 'Mundo em manutenção.' : 'Aguarde a abertura do mundo.'),
+        'status' => $available ? 'open' : 'upcoming',
+        'badge' => $available ? 'ABERTO' : ($round['maintenance'] ? 'MANUTENÇÃO' : 'EM BREVE'),
+        'speed' => $entry['speed'] . '×',
+        'launch' => date('d/m/Y H:i', $round['startTime']),
+        'nextLaunch' => $entry['status'] === 'agendado' && $entry['due'] ? date('d/m/Y H:i', $entry['due']) : null,
+        'theme' => $experimental ? 'speed' : 'classic',
+        'local' => $local,
+        'registrationOpen' => $available && (bool)$entry['registration_open'],
+        'home' => $home,
+        'url' => $login,
+    ];
+}
+$portal = [
+    'worlds' => $worlds,
+    'activeWorld' => $open ? $world['name'] : null,
+    'registrationOpen' => $registrationOpen,
+    'loginError' => $loginError,
+    'registerError' => $error,
+];
 require __DIR__ . '/home-template.php';

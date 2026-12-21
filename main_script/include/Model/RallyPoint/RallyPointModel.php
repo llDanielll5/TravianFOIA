@@ -281,9 +281,6 @@ class RallyPointModel
 
     public function checkMaxAttacks($kid)
     {
-        if (sys_getloadavg()[0] < 3) {
-//            return true;
-        }
         $db = DB::getInstance();
         $stmt = $db->query("SELECT (SELECT COUNT(id) FROM movement WHERE mode=0 AND kid=$kid) as `outGoing`, (SELECT COUNT(id) FROM movement WHERE mode=1 AND to_kid=$kid) as `inComing`")->fetch_assoc();
         return ($stmt['inComing'] + $stmt['outGoing']) <= 10000;

@@ -25,7 +25,8 @@ class ReinforcementProcessor
         $m = new AutomationModel();
         $db = DB::getInstance();
         if (!$this->getVillageState($row['to_kid'])) {
-            if ($row['race'] <> 5) {
+            if ($row['race'] <> 5 || (defined('CHRONICLES_WAR') && CHRONICLES_WAR &&
+                $db->fetchScalar('SELECT 1 FROM vdata WHERE owner>2 AND kid=' . (int)$row['kid']))) {
                 $this->returnTroops($row);
             }
             return true;

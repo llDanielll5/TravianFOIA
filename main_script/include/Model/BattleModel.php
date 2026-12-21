@@ -1374,7 +1374,8 @@ class BattleModel
             if ($i < 11) {
                 $alive = $this->attacker['wave']['units']['num'][$i] - $this->attacker['wave']['units']['trapped'][$i] - $this->attacker['wave']['units']['dead'][$i];
                 if ($alive) {
-                    $this->attacker['total_bounty'] += $alive * Formulas::uCarry(nrToUnitId($i, $this->attacker['wave']['race']));
+                    $this->attacker['total_bounty'] += $alive * Formulas::uCarry(
+                        nrToUnitId($i, $this->attacker['wave']['race']), $this->attacker['uid']);
                 }
             }
         }

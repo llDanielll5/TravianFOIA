@@ -505,7 +505,7 @@ $daily = [
         ],
         3 => [
             'name' => 'Saqueie ou ataque uma aldeia natária',
-            'desc' => 'Envie tropas para saquear ou atacar uma aldeia natária. A missão conta quando elas chegam, mesmo que sejam derrotadas. Reúna pelo menos 100.000 tropas antes de atacar uma aldeia da Maravilha do Mundo controlada pelos natários.',
+            'desc' => 'Envie tropas para saquear ou atacar uma aldeia natária. A missão conta quando elas chegam, mesmo que sejam derrotadas. Reúna pelo menos 100.000 tropas antes de atacar uma aldeia da Maravilha do Mundo controlada pelos Natarianos.',
             'Requirement' => 'Tropas em quantidade suficiente',
         ],
         4 => [

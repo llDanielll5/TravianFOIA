@@ -302,6 +302,7 @@ class AllianceModel
 
     public function createAlliance($uid, $name, $tag)
     {
+        if (!self::membershipOpen()) return false;
         $db = DB::getInstance();
         $name = $db->real_escape_string($name);
         $tag = $db->real_escape_string($tag);
@@ -337,12 +338,43 @@ BBCODE;
 
     public function acceptInvite($uid, $id)
     {
+        if (!self::membershipOpen()) return -2;
         $db = DB::getInstance();
-        $aid = $db->fetchScalar("SELECT aid FROM ali_invite WHERE id=$id AND uid=$uid");
+        if (!(defined('CHRONICLES_WAR') && CHRONICLES_WAR)) {
+            $result = $this->joinFromInvite($db, (int)$uid, (int)$id, false);
+        } else {
+            $db->begin_transaction();
+            try {
+                $result = $this->joinFromInvite($db, (int)$uid, (int)$id, true);
+                if ($result > 0) $db->commit();
+                else $db->rollback();
+            } catch (\Throwable $error) {
+                $db->rollback();
+                throw $error;
+            }
+        }
+        if ($result > 0) Map::allianceJoinOrLeaveCacheUpdate($uid, $result);
+        return $result;
+    }
+
+    public static function membershipOpen(): bool
+    {
+        return !(defined('CHRONICLES_WAR') && CHRONICLES_WAR)
+            || (defined('CHRONICLES_ALLIANCES_OPEN') && CHRONICLES_ALLIANCES_OPEN);
+    }
+
+    private function joinFromInvite($db, int $uid, int $id, bool $lock)
+    {
+        if ($lock) {
+            $membership = $db->fetchScalar("SELECT aid FROM users WHERE id=$uid FOR UPDATE");
+            if ($membership === false || (int)$membership !== 0) return false;
+        }
+        // In Chronicles War the first consistent read must happen after the alliance row is locked.
+        $aid = $db->fetchScalar("SELECT aid FROM ali_invite WHERE id=$id AND uid=$uid" . ($lock ? ' FOR UPDATE' : ''));
         if (!$aid) {
             return FALSE;
         }
-        $max = $db->fetchScalar("SELECT max FROM alidata WHERE id=$aid");
+        $max = $db->fetchScalar("SELECT max FROM alidata WHERE id=$aid" . ($lock ? ' FOR UPDATE' : ''));
         $max = min(getCustom("allianceMembersLimit"), $max);
         $total = $db->fetchScalar("SELECT COUNT(id) FROM users WHERE aid=$aid");
         if ($total >= $max) {
@@ -356,7 +388,6 @@ BBCODE;
         if (!$this->hasAllianceAnyRightMembers($aid)) {
             $this->giveAllianceRightsTo1Person($aid);
         }
-        Map::allianceJoinOrLeaveCacheUpdate($uid, $aid);
         return $aid;
     }
 }

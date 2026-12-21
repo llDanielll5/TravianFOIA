@@ -1,9 +1,13 @@
-﻿$ErrorActionPreference = 'Stop'
+param([string]$World = 'Classic')
+
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'local/world-profile.ps1')
+$worldProfile = Get-FoiaWorldProfile $World
 $server = (Get-Command mysqld.exe).Source
 $client = (Get-Command mysql.exe).Source
-$folder = Join-Path $PSScriptRoot '.mysql-local'
+$folder = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot $worldProfile.Directory))
 $data = Join-Path $folder 'data'
-$port = 3309
+$port = $worldProfile.Mysql
 function Invoke-LocalSql([string]$Sql) {
     $previous = $env:MYSQL_PWD
     try {
@@ -16,19 +20,19 @@ function Invoke-LocalSql([string]$Sql) {
 if (!(Test-Path $folder)) { New-Item -Type Directory $folder | Out-Null }
 $init = Join-Path $folder 'first-start.sql'
 if (!(Test-Path $data)) {
-    if (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) { throw 'Porta 3309 ocupada.' }
+    if (Test-FoiaPort $port) { throw "Porta MySQL $port ocupada." }
     & $server --no-defaults --initialize-insecure "--datadir=$data" --console
     if ($LASTEXITCODE) { throw 'Falha inicializando MySQL.' }
     $rootPassword = [guid]::NewGuid().ToString('N')
     @("ALTER USER 'root'@'localhost' IDENTIFIED BY '$rootPassword';", "CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'admin123';", "GRANT ALL ON travian_local_main.* TO 'admin'@'%';", "GRANT ALL ON travian_local_world.* TO 'admin'@'%';") | Set-Content -Encoding ASCII $init
 }
-if (!(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue)) {
+if (!(Test-FoiaPort $port)) {
     $options = @('--no-defaults', "--datadir=`"$data`"", "--port=$port", '--mysqlx=OFF', '--bind-address=127.0.0.1', '--sql-mode=NO_ENGINE_SUBSTITUTION', '--lower-case-table-names=1')
     if (Test-Path $init) { $options += "--init-file=`"$init`"" }
     $process = Start-Process -FilePath $server -ArgumentList $options -WindowStyle Hidden -PassThru
     for ($i=0; $i -lt 60; $i++) {
         if ($process.HasExited) { throw "MySQL encerrou. Consulte o .err em $data" }
-        if (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) { break }
+        if (Test-FoiaPort $port) { break }
         Start-Sleep -Milliseconds 500
     }
 }

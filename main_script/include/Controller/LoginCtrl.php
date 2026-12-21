@@ -17,6 +17,7 @@ class LoginCtrl extends OutOfGameCtrl
 {
     private $LoginView;
     private $isAdmin          = FALSE;
+    private $fromLocalHome = false;
 
     public function __construct()
     {
@@ -77,11 +78,23 @@ class LoginCtrl extends OutOfGameCtrl
             }
         }
         $this->isAdmin = defined("IS_ADMIN") && (bool)IS_ADMIN == TRUE;
+        $this->fromLocalHome = !$this->isAdmin && defined('LOCAL_GAME') && LOCAL_GAME
+            && ($_GET['from'] ?? '') === 'home' && WebService::isPost();
         $this->view = new OutOfGameView();
         $this->view->vars['titleInHeader'] = T("Login", "Login");
         $this->view->vars['bodyCssClass'] = 'perspectiveBuildings';
         $this->view->vars['contentCssClass'] = 'login';
         $config = Config::getInstance();
+        if ($this->fromLocalHome) {
+            $token = $_POST['csrf'] ?? '';
+            if (!is_string($token) || empty($_SESSION['home_csrf']) || !hash_equals($_SESSION['home_csrf'], $token)) {
+                $this->homeLoginFailed('A sessão do formulário expirou. Tente novamente.');
+            }
+            if (!$config->dynamic->installed || $config->dynamic->maintenance || time() < $config->game->start_time
+                || ($_POST['world'] ?? '') !== (string)$config->dynamic->worldUniqueId) {
+                $this->homeLoginFailed('A rodada selecionada mudou ou está indisponível.');
+            }
+        }
         if ($this->isAdmin && time() < $config->game->start_time) {
             $this->beforeGame();
         }
@@ -114,7 +127,9 @@ class LoginCtrl extends OutOfGameCtrl
         $this->LoginView->vars['WelcomeText'] = sprintf(T("Login", "Welcome"), $title);
         $this->LoginView->vars['name'] = filter_var(isset($_POST['name']) ? $_POST['name'] : (isset($_SESSION[WebService::fixSessionPrefix('user')]) ? $_SESSION[WebService::fixSessionPrefix('user')] : ''),
             FILTER_SANITIZE_STRING);
-        $this->LoginView->vars['password'] = filter_var(isset($_POST['password']) ? $_POST['password'] : '', FILTER_SANITIZE_STRING);
+        $submittedPassword = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+        $this->LoginView->vars['password'] = defined('LOCAL_GAME') && LOCAL_GAME
+            ? $submittedPassword : filter_var($submittedPassword, FILTER_SANITIZE_STRING);
         $this->LoginView->vars['lowRes'] = (bool)isset($_POST['lowRes']);
         $this->LoginView->vars['userError'] = $this->LoginView->vars['pwError'] = '';
         $this->LoginView->vars['captchaError'] = '';
@@ -132,11 +147,21 @@ class LoginCtrl extends OutOfGameCtrl
                 $this->passwordForgotten();
             } else {
                 $this->post();
+                if ($this->fromLocalHome) {
+                    $this->homeLoginFailed('Não foi possível entrar. Confira o usuário e a senha.');
+                }
             }
         }
         $this->LoginView->vars['lowRes'] = '';
         $this->LoginView->vars['timestamp'] = time();
         $this->view->vars['content'] .= $this->LoginView->output();
+    }
+
+    private function homeLoginFailed(string $message): void
+    {
+        $_SESSION['home_login_error'] = $message;
+        header('Location: /home#login', true, 303);
+        exit;
     }
 
     private function passwordForgotten()
@@ -197,10 +222,10 @@ class LoginCtrl extends OutOfGameCtrl
                 return FALSE;
             }
         }
-        if (empty($this->LoginView->vars['password'])) {
+        if ($this->LoginView->vars['password'] === '') {
             $this->LoginView->vars['pwError'] = T("Login", "pwErrors.empty");
         }
-        if (empty($this->LoginView->vars['name']) || empty($this->LoginView->vars['password'])) {
+        if (empty($this->LoginView->vars['name']) || $this->LoginView->vars['password'] === '') {
             return FALSE;
         }
         if ($this->LoginView->vars['lowRes']) {
@@ -219,7 +244,13 @@ class LoginCtrl extends OutOfGameCtrl
                         $success = FALSE;
                         break;
                     }
-                    Session::getInstance()->login($find['row']['id'], $this->LoginView->vars['name'], $password, $result <> 0);
+                    Session::getInstance()->login($find['row']['id'], $find['row']['name'], $password, $result <> 0);
+                    if (defined('LOCAL_GAME') && LOCAL_GAME) {
+                        if ((int)$find['row']['id'] === 0) {
+                            $this->redirect('admin.php?loggedIn=true');
+                        }
+                        if ($this->fromLocalHome) $this->redirect('dorf1.php');
+                    }
                     if (isset($_SERVER['HTTP_REFERER']) && !empty($_SERVER['HTTP_REFERER']) &&
                         filter_var($_SERVER['HTTP_REFERER'],FILTER_VALIDATE_URL)) {
                         $base = basename(parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH));

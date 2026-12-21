@@ -1,5 +1,12 @@
 <?php
 
+if (CHRONICLES_WAR) {
+    $config->game->movement_speed_increase = foiaRoundPreset('CHRONICLES_WAR')['movement_speed'];
+    $config->custom->skipProtectionOnAttack = false;
+    $config->custom->wwCount = 0;
+    $config->custom->allianceMembersLimit = 3;
+}
+
 $config->display->disableSeasons = true;
 $config->game->firstVillageCreationFieldsLevel = 0;
 $config->game->otherVillageCreationFieldsLevel = 0;

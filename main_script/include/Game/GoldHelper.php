@@ -935,7 +935,8 @@ class GoldHelper
         $village = Village::getInstance();
         $helper = new TrainingHelper();
         $max = $helper->getMaxUnitByNr2($nr, $great);
-        $cost = Formulas::uTrainingCost(nrToUnitId($nr, Session::getInstance()->getRace()), $great);
+        $cost = Formulas::uTrainingCost(nrToUnitId($nr, Session::getInstance()->getRace()), $great,
+            Session::getInstance()->getPlayerId());
         $cur_res = $village->getCurrentResources();
         $disabled = array_sum($cur_res) < array_sum($cost);
         return getButton([

@@ -13,14 +13,21 @@ use function getGameSpeed;
 
 class OasesModel
 {
+    public static function usesChroniclesNature(): bool
+    {
+        return defined('CHRONICLES_WAR') && CHRONICLES_WAR && MAP_SIZE > 22;
+    }
+
     public static function oasesTrainV3($kid)
     {
         $db = DB::getInstance();
         $oases = $db->query("SELECT type, lasttrain, lastfarmed, owner FROM odata WHERE kid=$kid")->fetch_assoc();
+        $chronicles = self::usesChroniclesNature();
+        if ($chronicles && (int)$oases['owner'] !== 0) return;
 
         $cycleCount = 0;
 
-        if($oases['lasttrain'] == Config::getProperty('game', 'start_time')){
+        if (!$chronicles && $oases['lasttrain'] == Config::getProperty('game', 'start_time')) {
             $cycleCount = 7;
         }
 
@@ -35,7 +42,7 @@ class OasesModel
         $units = $units->fetch_assoc();
 
         $gameProgress = (time() - getGame('start_time')) / (getGame('round_length') * 86400);
-        $maximum = 15;
+        $maximum = $chronicles ? 8 : 15;
         $sum = 0;
         for ($i = 1; $i <= 10; ++$i) {
             $sum += $units['u' . $i];
@@ -43,7 +50,7 @@ class OasesModel
         if ($sum >= $maximum) {
             return;
         }
-        $troops = [
+        $troops = $chronicles ? [1, 2, 3] : [
             2 => [5, 6, 7],
             3 => [5, 6, 7],
             4 => [5, 6, 7, 8],
@@ -64,7 +71,7 @@ class OasesModel
         for($i = 1; $i <= $num; ++$i){
             shuffle($troops);
             $unitId = $troops[mt_rand(0, sizeof($troops) - 1)];
-            $amount = mt_rand(1, 3);
+            $amount = $chronicles ? min($maximum - $sum, mt_rand(1, 2)) : mt_rand(1, 3);
             $db->query("UPDATE units SET u{$unitId}=u{$unitId}+$amount WHERE kid=$kid");
 
             $sum += $amount;
@@ -352,4 +359,4 @@ class OasesModel
     }
 
 
-} 
+}

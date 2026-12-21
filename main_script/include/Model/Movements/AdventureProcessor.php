@@ -312,6 +312,10 @@ class AdventureProcessor
                     break;
                 }
             } while($bonus == 6);
+            if ($bonus == 4 && $row['race'] == 5 && defined('CHRONICLES_WAR') && CHRONICLES_WAR) {
+                // There are no Natar-specific troop weapons in the item catalog.
+                $bonus = 3;
+            }
             switch ($bonus) {
                 case 1:
                     $rand = [

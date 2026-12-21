@@ -2,6 +2,8 @@
 global $connection;
 require_once __DIR__ . "/world.php";
 $world = foiaWorld();
+define('CHRONICLES_WAR', $world['mode'] === 'CHRONICLES_WAR');
+define('CHRONICLES_ALLIANCES_OPEN', (bool)$world['alliances_open']);
 $connection = [
     'worldId'=>'local', 'title'=>$world['name'], 'serverName'=>$world['name'],
     'speed'=>(int)$world['speed'], 'round_length'=>'auto', 'gameWorldUrl'=>getenv('TRAVIAN_URL'),

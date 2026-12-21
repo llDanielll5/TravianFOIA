@@ -42,7 +42,7 @@
                 <tr class="pass">
                     <td><?=T("Login", "pass"); ?></td>
                     <td>
-                        <input type="password" maxlength="20" name="password" value="<?=$vars['password']; ?>" class="text"><br>
+                        <input type="password" <?= defined('LOCAL_GAME') && LOCAL_GAME ? '' : 'maxlength="20"'; ?> name="password" autocomplete="current-password" class="text"><br>
 
                         <div class="error <?=getDirection(); ?>"><?=$vars['pwError']; ?></div>
                     </td>

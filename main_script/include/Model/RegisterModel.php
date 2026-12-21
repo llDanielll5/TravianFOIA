@@ -68,6 +68,9 @@ class RegisterModel
 
     public function generateBase($sector, $fieldType = 3, $occupy = true, $tries = 0)
     {
+        if (defined('CHRONICLES_WAR') && CHRONICLES_WAR) {
+            return $this->generateChroniclesBase($sector, (int)$fieldType, $occupy);
+        }
         $minDistance = Formulas::getMapMinDistanceFromCenter();
         $maxDistance = $minDistance + 10 * ($tries + 3);
         if (getGameElapsedSeconds() <= 7200) {
@@ -114,6 +117,33 @@ class RegisterModel
             return $this->generateBase($sector, $fieldType, $occupy, ++$tries);
         }
         return false;
+    }
+
+    private function generateChroniclesBase($sector, int $fieldType, bool $occupy)
+    {
+        $db = DB::getInstance();
+        $quadrants = [
+            'ne' => 'w.x >= 0 AND w.y >= 0', 'no' => 'w.x >= 0 AND w.y >= 0',
+            'se' => 'w.x >= 0 AND w.y < 0', 'so' => 'w.x >= 0 AND w.y < 0',
+            'nw' => 'w.x < 0 AND w.y >= 0', 'sw' => 'w.x < 0 AND w.y < 0',
+        ];
+        $preferred = $quadrants[$sector] ?? '1=1';
+        do {
+            $kid = $db->fetchScalar("SELECT a.kid
+                FROM available_villages a JOIN wdata w ON w.id=a.kid
+                WHERE a.occupied=0 AND w.occupied=0 AND a.fieldtype=$fieldType
+                    AND GREATEST(ABS(w.x), ABS(w.y)) > 4
+                ORDER BY ($preferred) DESC,
+                    EXISTS (SELECT 1 FROM wdata neighbor
+                        WHERE neighbor.occupied=1 AND ABS(neighbor.x-w.x)<3 AND ABS(neighbor.y-w.y)<3),
+                    ABS(GREATEST(ABS(w.x), ABS(w.y))-12), a.rand, a.kid
+                LIMIT 1");
+            if ($kid === false) return false;
+            $kid = (int)$kid;
+            if (!$occupy) return $kid;
+            $db->query("UPDATE available_villages SET occupied=1 WHERE kid=$kid AND occupied=0");
+        } while (!$db->affectedRows());
+        return $kid;
     }
 
     public function addUser($name, $password, $email, $race, $kid, $access = 1, $addHero = true, $installation = FALSE)
@@ -182,9 +212,14 @@ class RegisterModel
         $db->query("INSERT INTO inventory (uid, lastupdate) VALUES ($uid, $time)");
     }
 
-    public function createBaseVillage($uid, $playerName, $race, $kid)
+    public function createBaseVillage($uid, $playerName, $race, $kid, bool $playerRegistration = false)
     {
         $village_name = sprintf(T("Global", "playerVillageName"), $playerName);
+        $chroniclesStarter = $playerRegistration && $uid > 2 && defined('CHRONICLES_WAR') && CHRONICLES_WAR;
+        $startingResources = $uid > 2 ? (Config::getInstance()->game->starterVillageResources ?? null) : null;
+        if ($chroniclesStarter) {
+            $startingResources = min(2300, (int)(800 * getGame('storage_multiplier')));
+        }
         $result = $this->_createVillage(
             $uid,
             $race,
@@ -194,11 +229,16 @@ class RegisterModel
             0,
             0,
             false,
-            $uid > 2 ? (Config::getInstance()->game->starterVillageResources ?? null) : null
+            $startingResources
         );
         if (!$result) return false;
         $db = DB::getInstance();
-        $db->query("UPDATE units SET u11=1 WHERE kid=$kid");
+        if ($chroniclesStarter) {
+            $contingent = [1 => 10, 2 => 14, 3 => 12, 5 => 12, 6 => 15, 7 => 13][$race];
+            $db->query("UPDATE units SET u1=$contingent, u11=1 WHERE kid=$kid");
+        } else {
+            $db->query("UPDATE units SET u11=1 WHERE kid=$kid");
+        }
         $this->addResourceFields($kid);
         if ($uid <> 2) {
             $this->populateBuildingLevels($kid, getGame("firstVillageCreationFieldsLevel"));
@@ -207,6 +247,7 @@ class RegisterModel
         $this->setVillageCPPOP($kid, $calculatedCPPOP['pop'], $calculatedCPPOP['cp']);
         $this->increaseUserPopCP($uid, $calculatedCPPOP['pop'], $calculatedCPPOP['cp']);
         $this->addAdventures($uid);
+        if ($chroniclesStarter) ResourcesHelper::updateVillageUpkeep($uid, $kid, false);
         ResourcesHelper::updateVillageResources($kid, false);
         if (defined('LOCAL_GAME') && LOCAL_GAME && $uid > 2) {
             (new ProgressTasks())->markStarter($kid, $uid);

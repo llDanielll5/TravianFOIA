@@ -31,6 +31,11 @@ class EmbassyCtrl extends AnyCtrl
         $this->view->vars['buildingIndex'] = $build->selectedBuildingIndex;
         $this->view->vars['hasAlliance'] = Session::getInstance()->getAllianceId();
         $this->view->vars['favorTab'] = $this->view->vars['action'] = Session::getInstance()->getFavoriteTab('embassyBuildingSubTabs');
+        if (!$this->view->vars['hasAlliance'] && !AllianceModel::membershipOpen()) {
+            $this->view->vars['showTabs'] = false;
+            $this->view->vars['content'] = '<p>Este mundo está com criação e entrada em alianças fechadas.</p>';
+            return;
+        }
         if (isset($_REQUEST['action'])) {
             $arr = $this->view->vars['hasAlliance'] ? ['info', 'leave'] : ['find', 'join', 'found'];
             if (in_array($_REQUEST['action'], $arr)) {
@@ -115,7 +120,7 @@ class EmbassyCtrl extends AnyCtrl
                     'villages' => $total_villages_within_50_fields,
                 ];
             }
-            usort($alliances, function($a, $b){return ($a['villages'] == $b['villages']) ? 0 : $a['villages'] > $b['villages'] ? -1 : 1;});
+            usort($alliances, static function ($a, $b) { return $b['villages'] <=> $a['villages']; });
             $cache->set($cacheKey, $alliances, $cacheInterval);
         }
         $view->vars['content'] = null;
@@ -149,6 +154,8 @@ class EmbassyCtrl extends AnyCtrl
                     if ($error === -1) {
                         $view->vars['error'] = T("Buildings", "allianceFull");
                         //alliance is full.
+                    } else if ($error === -2) {
+                        $view->vars['error'] = 'Este mundo está com entrada em alianças fechada.';
                     } else if ($error === FALSE) {
                         //no invite found!
                     } else {
@@ -244,6 +251,10 @@ class EmbassyCtrl extends AnyCtrl
                 } else if (strlen($view->vars['tag']) <= 8 && strlen($view->vars['name']) <= 25) {
                     $m = new AllianceModel();
                     $aid = $m->createAlliance(Session::getInstance()->getPlayerId(), $view->vars['name'], $view->vars['tag']);
+                    if (!$aid) {
+                        $view->vars['errorName'] = 'Este mundo está com criação de alianças fechada.';
+                        goto finalize;
+                    }
                     Session::getInstance()->setAllianceId($aid);
                     $this->view->vars['hasAlliance'] = $aid;
                     $this->view->vars['action'] = 'info';
@@ -264,4 +275,4 @@ class EmbassyCtrl extends AnyCtrl
     {
         return '<tr><td><a href="allianz.php?aid=' . $aid . '" title="">' . $name . '</a></td><td>' . $pop . '</td><td>' . $villages_within_50_fields . '</td></tr>';
     }
-} 
+}

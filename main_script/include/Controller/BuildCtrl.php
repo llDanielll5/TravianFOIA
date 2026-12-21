@@ -243,6 +243,10 @@ class BuildCtrl extends GameCtrl
 
     private function getBuildingIllustration($itemId)
     {
+        $natarianArt = \Game\Buildings\NatarianBuildingArt::url($this->session->getRace(), $itemId, 'upgrade');
+        if ($natarianArt !== null) {
+            return $natarianArt;
+        }
         $tribe = [1 => 'roman', 2 => 'teuton', 3 => 'gaul', 6 => 'egyptian', 7 => 'hun'][$this->session->getRace()] ?? 'roman';
         $illustrations = "img_ltr/g/upgradeView2019/buildingIllustrations/";
         $assetRoot = dirname(__DIR__, 3) . '/sections/gpack/a17a8f72/mainPage/';

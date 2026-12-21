@@ -9,10 +9,15 @@
         <span class="tribe">(<?=T("Global", "races.".$vars['unit']['race']);?>)</span>
     </h1>
 
+    <?php if ($vars['unit']['playableNatar']): ?>
+        <img src="/img/chronicles/natars/<?= $vars['unit']['id']; ?>.png" alt=""
+             width="122" height="154" style="float:right;object-fit:contain;margin:0 0 8px 8px">
+    <?php else: ?>
     <div class="bigUnitSection">
         <img class="unitSection u<?=$vars['unit']['id'];?>Section" src="img/x.gif" alt="<?=T("Troops", $vars['unit']['id'] . ".title");?>"
              title="<?=T("Troops", $vars['unit']['id'] . ".title");?>"/>
     </div>
+    <?php endif; ?>
     <div class="boxes boxesColor gray">
         <div class="boxes-tl"></div>
         <div class="boxes-tr"></div>
@@ -98,7 +103,7 @@
             <div class="clear"></div>
         </div>
     </div>
-    <div id="t_desc"><?=($vars['unit']['race'] <= 3 || $vars['unit']['race'] > 5) ? T("Troops", $vars['unit']['id'] . ".desc") : '';?></div>
+    <div id="t_desc"><?=($vars['unit']['race'] <= 3 || $vars['unit']['race'] > 5 || $vars['unit']['playableNatar']) ? T("Troops", $vars['unit']['id'] . ".desc", '') : '';?></div>
     <div class="clear"></div>
     <div id="prereqs"><b><?=T("Manual", "preRequests");?></b><br/><?=$vars['preRequests'];?></div>
 </div>

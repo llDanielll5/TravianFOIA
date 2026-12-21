@@ -48,6 +48,7 @@ class ProgressTasksCtrl extends GameCtrl
             'heroLevel' => $heroLevel,
             'baseUrl' => $baseUrl,
             'villageName' => $this->session->village->village['name'],
+            'race' => $this->session->getRace(),
             'kid' => $kid,
             'token' => Session::getInstance()->getChecker(),
             'canClaim' => !$this->session->isSitter(),

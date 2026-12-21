@@ -46,9 +46,11 @@ class AcademyCtrl extends AnyCtrl
                 $this->redirect('options.php?s=4');
             } else {
                 $_GET['a'] = (int)$_GET['a'];
-                if(isset($this->researches['available'][unitIdToNr($_GET['a'])])) {
-                    $costs = Formulas::uResearchCost($_GET['a']);
-                    $duration = Formulas::uResearchTime($_GET['a']);
+                $nr = unitIdToNr($_GET['a']);
+                if (isset($this->researches['available'][$nr]) &&
+                    $_GET['a'] === nrToUnitId($nr, Session::getInstance()->getRace())) {
+                    $costs = Formulas::uResearchCost($_GET['a'], Session::getInstance()->getPlayerId());
+                    $duration = Formulas::uResearchTime($_GET['a'], Session::getInstance()->getPlayerId());
                     if(Village::getInstance()->isResourcesAvailable($costs)) {
                         $quest = Quest::getInstance();
                         $quest->setQuestBitwise('battle', 12, 1);
@@ -94,8 +96,8 @@ class AcademyCtrl extends AnyCtrl
         foreach($this->researches['available'] as $nr) {
             --$size;
             $unitId = nrToUnitId($nr, Session::getInstance()->getRace());
-            $costs = Formulas::uResearchCost($unitId);
-            $duration = Formulas::uResearchTime($unitId);
+            $costs = Formulas::uResearchCost($unitId, Session::getInstance()->getPlayerId());
+            $duration = Formulas::uResearchTime($unitId, Session::getInstance()->getPlayerId());
             $npc = '';
             if($this->isResearching2()) {
                 $contractLink = '<div class="errorMessage">' . T("Academy", "one_research_is_going") . '</div>';
@@ -124,9 +126,9 @@ class AcademyCtrl extends AnyCtrl
         foreach($this->researches['soon'] as $nr) {
             --$size;
             $unitId = nrToUnitId($nr, Session::getInstance()->getRace());
-            $costs = Formulas::uResearchCost($unitId);
-            $duration = Formulas::uResearchTime($unitId);
-            $breq = Formulas::uResearchPreRequests(Session::getInstance()->getRace(), $nr);
+            $costs = Formulas::uResearchCost($unitId, Session::getInstance()->getPlayerId());
+            $duration = Formulas::uResearchTime($unitId, Session::getInstance()->getPlayerId());
+            $breq = Formulas::uResearchPreRequests(Session::getInstance()->getRace(), $nr, Session::getInstance()->getPlayerId());
             $requirements = '';
             $size2 = sizeof($breq);
             foreach($breq as $bid => $level) {
@@ -172,7 +174,7 @@ class AcademyCtrl extends AnyCtrl
             if($this->isResearching($u)) {
                 continue;
             }
-            $breq = Formulas::uResearchPreRequests(Session::getInstance()->getRace(), $u);
+            $breq = Formulas::uResearchPreRequests(Session::getInstance()->getRace(), $u, Session::getInstance()->getPlayerId());
             $researches[$this->_canDoResearch($breq) ? "available" : "soon"][$u] = $u;
         }
         $this->view->vars['availableSize'] = sizeof($researches['available']);

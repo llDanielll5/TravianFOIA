@@ -29,6 +29,7 @@ $Definition['Academy'] = [
 ];
 
 $Definition['ActivationNew'] = [
+    'race5_attributes' => ['Experimental tribe in Chronicles War', 'Infantry available early', 'Heavy cavalry requires advanced buildings and research'],
     'unableToGenerateBase' => 'We were unable to generate a new village for you. Please try again after a while or contact administrator.',
 
     'vidSelectDescription' => 'Great empires begin with important decisions! Are you an attacker who loves competition? Or is your time investment rather low? Are you a team player who enjoys building up a thriving economy to forge the anvil?',

@@ -1,6 +1,42 @@
 <?php
 // Inherit the full catalog so less frequently used screens keep working.
 $pt = require __DIR__ . '/en-US.php';
+$pt['Global']['races'][5] = 'Natarianos';
+$natarTroops = [
+    41 => ['Picador', 'Infantaria inicial, especializada em defender a aldeia contra cavalaria.'],
+    42 => ['Guerreiro Espinhoso', 'Infantaria de ataque com baixa defesa contra cavalaria.'],
+    43 => ['Guarda', 'Infantaria de elite com ataque e defesa elevados.'],
+    44 => ['Aves de Rapina', 'Unidade de reconhecimento para espionar aldeias.'],
+    45 => ['Cavaleiro do Machado', 'Cavalaria veloz, indicada para saques.'],
+    46 => ['Cavaleiro Natariano', 'Cavalaria pesada com forte defesa contra infantaria.'],
+    47 => ['Elefante de Guerra', 'Unidade pesada com alto poder de ataque.'],
+    48 => ['Balista', 'Máquina de cerco usada contra edifícios.'],
+    49 => ['Imperador Natariano', 'Lidera a conquista de aldeias ao reduzir a lealdade inimiga.'],
+    50 => ['Colonizador', 'Três colonizadores podem fundar uma nova aldeia.'],
+];
+foreach ($natarTroops as $id => [$title, $description]) {
+    $pt['Troops'][$id] = ['title' => $title, 'desc' => $description];
+}
+$pt['Manual'] = array_replace($pt['Manual'], [
+    'toOverview' => 'Visão geral',
+    'preRequests' => 'Requisitos',
+    'None' => 'Nenhum',
+    'speed' => 'Velocidade',
+    'CarrySize' => 'Capacidade de carga',
+    'fieldsPerHour' => 'campos por hora',
+    'durationOfTraining' => 'Tempo de treinamento',
+]);
+$pt['ActivationNew']['race5_attributes'] = [
+    'Tribo experimental de Crônicas de Guerra',
+    'Infantaria disponível no início',
+    'Cavalaria pesada exige edifícios e pesquisas avançados',
+];
+$pt['ActivationNew']['portrait_1'] = 'Legionário';
+$pt['ActivationNew']['portrait_2'] = 'Salteador';
+$pt['ActivationNew']['portrait_3'] = 'Falange';
+$pt['ActivationNew']['portrait_5'] = 'Picador';
+$pt['ActivationNew']['portrait_6'] = 'Milícia Escrava';
+$pt['ActivationNew']['portrait_7'] = 'Atirador';
 $words = [
 'Homepage'=>'Início','Login'=>'Entrar','Logout'=>'Sair','Register'=>'Cadastrar','Registration'=>'Cadastro','Forum'=>'Fórum','Support'=>'Suporte','Help'=>'Ajuda','Links'=>'Links','Password'=>'Senha','Player'=>'Jogador','Players'=>'Jogadores','Name'=>'Nome','Tribe'=>'Tribo','Alliance'=>'Aliança','Alliances'=>'Alianças','Population'=>'População','Rank'=>'Posição','Profile'=>'Perfil','Settings'=>'Configurações','Account'=>'Conta','Save'=>'Salvar','Cancel'=>'Cancelar','Back'=>'Voltar','back'=>'voltar','Confirm'=>'Confirmar','Continue'=>'Continuar','New'=>'Novo','Overview'=>'Visão geral','Village'=>'Aldeia','Villages'=>'Aldeias','Village overview'=>'Visão geral da aldeia','Resources'=>'Recursos','Buildings'=>'Construções','Map'=>'Mapa','Statistics'=>'Estatísticas','Reports'=>'Relatórios','Messages'=>'Mensagens','New Report(s)'=>'Novos relatórios','New Message(s)'=>'Novas mensagens','Buy gold'=>'Comprar ouro','Gold'=>'Ouro','Hero'=>'Herói','Adventures'=>'Aventuras','Quests'=>'Missões','Production'=>'Produção','Troops'=>'Tropas','Duration'=>'Duração','Level'=>'Nível','level'=>'nível','Costs'=>'Custos','Upgrade'=>'Melhorar','Construct'=>'Construir','Construction'=>'Construção','Warehouse'=>'Armazém','Granary'=>'Celeiro','Lumber'=>'Madeira','Wood'=>'Madeira','Clay'=>'Barro','Iron'=>'Ferro','Crop'=>'Cereal','Woodcutter'=>'Bosque','Clay Pit'=>'Poço de barro','Iron Mine'=>'Mina de ferro','Cropland'=>'Campo de cereal','Main Building'=>'Edifício principal','Rally Point'=>'Ponto de reunião','Marketplace'=>'Mercado','Barracks'=>'Quartel','Stable'=>'Estábulo','Cranny'=>'Esconderijo','Embassy'=>'Embaixada','Romans'=>'Romanos','Teutons'=>'Teutões','Gauls'=>'Gauleses','Egyptians'=>'Egípcios','Huns'=>'Hunos',
 'Select your starting position'=>'Escolha sua posição inicial','Select your tribe'=>'Escolha sua tribo','Recommended for new players'=>'Recomendado para iniciantes','RECOMMENDED'=>'RECOMENDADO','Ready to rule the world?'=>'Pronto para governar o mundo?','PLAY NOW'=>'JOGAR AGORA','North - West'=>'Noroeste','North - East'=>'Nordeste','South - West'=>'Sudoeste','South - East'=>'Sudeste'

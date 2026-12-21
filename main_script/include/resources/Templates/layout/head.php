@@ -23,9 +23,12 @@ use Core\Helper\PreferencesHelper;
     <?php if (!empty($mobileGame)): ?>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
         <link href="css/mobile-game.css?v=night2" rel="stylesheet" type="text/css"/>
-        <link href="css/game-art.css" rel="stylesheet" type="text/css"/>
     <?php endif; ?>
-    <link href="/css/progress-tasks.css?v=missions-layout-2" rel="stylesheet" type="text/css"/>
+    <?php if (!empty($mobileGame) || (defined('CHRONICLES_WAR') && CHRONICLES_WAR)): ?>
+        <link href="/css/game-art.css?v=natarian-buildings-3" rel="stylesheet" type="text/css"/>
+    <?php endif; ?>
+    <link href="/css/progress-tasks.css?v=missions-layout-3" rel="stylesheet" type="text/css"/>
+    <?php require __DIR__ . '/unit-art.php'; ?>
 
     <script type="text/javascript">
         window.ajaxToken = '<?=(isset($vars['ajaxToken']) ? $vars['ajaxToken'] : null);?>';

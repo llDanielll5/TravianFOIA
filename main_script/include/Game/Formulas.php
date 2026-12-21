@@ -3255,7 +3255,7 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     public static function uTrainingTime($u, $blevel, $hdp = 0, array $h = [
         0,
         0
-    ], $art_eff = 1, $decrease_percent = 0, $alliance_effect = 1)
+    ], $art_eff = 1, $decrease_percent = 0, $alliance_effect = 1, $ownerId = 0, $worldPreview = false)
     {
         $ub = getGameSpeed();
         $ub *= getGame('extra_training_time_multiplier');
@@ -3263,9 +3263,10 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
             $time = 600;
             $race = 2;
         } else {
+            $profile = $worldPreview ? ChroniclesNatarUnits::forWorld($u) : ChroniclesNatarUnits::forPlayer($u, $ownerId);
             $race = unitIdToTribe($u) - 1;
             $u = unitIdToNr($u) - 1;
-            $time = self::$data['units'][$race][$u]['time'];
+            $time = $profile['time'] ?? self::$data['units'][$race][$u]['time'];
         }
         if ($u < 6) {
             $raceCavalryIndex = [3, 4, 2, -1, 4, 3, 3];
@@ -3331,8 +3332,10 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return round($capacity[$race] * getGameSpeed() * ((100 + ($bid18 * 10)) / 100) * $alliance_bonus);
     }
 
-    public static function uCarry($u)
+    public static function uCarry($u, $ownerId = 0)
     {
+        $profile = ChroniclesNatarUnits::forPlayer($u, $ownerId);
+        if ($profile) return $profile['carry'];
         $race = unitIdToTribe($u) - 1;
         $u = unitIdToNr($u) - 1;
         return self::$data['units'][$race][$u]['cap'];
@@ -3384,11 +3387,13 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
 
     public static function getProtectionExtendTime($registrationTime)
     {
+        if (defined('CHRONICLES_WAR') && CHRONICLES_WAR) return 0;
         return round(self::getTotalProtectionTime($registrationTime) * 4 / 8);
     }
 
     public static function getTotalProtectionTime($registrationTime)
     {
+        if (defined('CHRONICLES_WAR') && CHRONICLES_WAR) return 7200;
         $base = Config::getProperty("game", "protection_time");
         $startTime = Config::getProperty("game", "start_time");
         if ($registrationTime > $startTime) {
@@ -3400,18 +3405,20 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
 
     public static function getProtectionShowExtendTime($registrationTime)
     {
+        if (defined('CHRONICLES_WAR') && CHRONICLES_WAR) return 0;
         return round(self::getTotalProtectionTime($registrationTime) * 1 / 8);
     }
 
     public static function getProtectionBasicTime($registrationTime)
     {
+        if (defined('CHRONICLES_WAR') && CHRONICLES_WAR) return self::getTotalProtectionTime($registrationTime);
         return round(self::getTotalProtectionTime($registrationTime) * 4 / 8);
     }
 
-    public static function uResearchCost($u)
+    public static function uResearchCost($u, $ownerId = 0)
     {
         $coeffs = self::uResearchCostCoeffs($u);
-        $cost = self::uTrainingCost($u);
+        $cost = self::uTrainingCost($u, false, $ownerId);
         for ($r = 0; $r < 4; $r++) {
             $cost[$r] = $cost[$r] * $coeffs['k'][$r] + $coeffs['b'][$r];
         }
@@ -3438,16 +3445,17 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $nullCost;
     }
 
-    public static function uTrainingCost($u, $big = FALSE)
+    public static function uTrainingCost($u, $big = FALSE, $ownerId = 0)
     {
         if ($u == 99) {
             return [35, 30, 10, 20];
         } //trap
+        $profile = ChroniclesNatarUnits::forPlayer($u, $ownerId);
         $race = unitIdToTribe($u);
         if ($race == 5) $race = 1; // Natars to roman
         $race = $race - 1;
         $u = unitIdToNr($u) - 1;
-        $cost = self::$data['units'][$race][$u]['cost'];
+        $cost = $profile['cost'] ?? self::$data['units'][$race][$u]['cost'];
         $newSettlersCost = [
             0 => [4600, 4200, 5800, 4400],
             1 => [5800, 4400, 4600, 5200],
@@ -3456,7 +3464,7 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
             5 => [4560, 5890, 5370, 4180],
             6 => [6100, 4600, 4800, 5400],
         ];
-        if (in_array($race, [0, 1, 2, 4, 5, 6]) && ($u == 9)) {
+        if (!$profile && in_array($race, [0, 1, 2, 4, 5, 6]) && ($u == 9)) {
             $nc = $newSettlersCost[$race];
             $cost[0] = $nc[0];
             $cost[1] = $nc[1];
@@ -3471,21 +3479,21 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $cost;
     }
 
-    public static function uResearchTime($unitId)
+    public static function uResearchTime($unitId, $ownerId = 0)
     {
         $rate = 1 / (getGame("useMilSeconds") ? 1000 : (getGame("useNanoseconds") ? 1e9 : 1));
         $u = unitIdToNr($unitId) - 1;
         if ($u < 8) { //normal troops
-            return $rate * round5(1800 + 3 * self::uTrainingTime($unitId, 1));
+            return $rate * round5(1800 + 3 * self::uTrainingTime($unitId, 1, 0, [0, 0], 1, 0, 1, $ownerId));
         }
         // senators
-        return $rate * round5(7200 + self::uTrainingTime($unitId, 1) / 4);
+        return $rate * round5(7200 + self::uTrainingTime($unitId, 1, 0, [0, 0], 1, 0, 1, $ownerId) / 4);
     }
 
-    public static function uUpgradeCost($unitId, $lvl)
+    public static function uUpgradeCost($unitId, $lvl, $ownerId = 0)
     {
         $c = pow($lvl, 0.8);
-        $cost = self::uTrainingCost($unitId);
+        $cost = self::uTrainingCost($unitId, false, $ownerId);
         $coeffs = self::uResearchCostCoeffs($unitId);
         for ($r = 0; $r < 4; $r++) {
             $k = ($cost[$r] * 7 + $coeffs['b'][$r]) / self::uUpkeep($unitId);
@@ -3496,16 +3504,19 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $cost;
     }
 
-    public static function uUpgradeTime($u, $lvl, $b_level)
+    public static function uUpgradeTime($u, $lvl, $b_level, $ownerId = 0)
     {
-        $researchTime = self::uResearchTime($u);
+        $researchTime = self::uResearchTime($u, $ownerId);
         $c = pow($lvl, 0.8);
         $tc = pow(0.964, $b_level - 1);
         return round($researchTime * $c * $tc);
     }
 
-    public static function uResearchPreRequests($race, $nr)
+    public static function uResearchPreRequests($race, $nr, $ownerId = 0)
     {
+        if ($race == 5 && ChroniclesNatarUnits::forPlayer($unitId = nrToUnitId($nr, $race), $ownerId)) {
+            return ChroniclesNatarUnits::requirements($unitId);
+        }
         if (!isset(self::$data['units'][$race - 1][$nr - 1]['breq'])) {
             self::$data['units'][$race - 1][$nr - 1]['breq'] = [];
         }
@@ -3641,6 +3652,7 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
 
     public static function delta($a, $b)
     {
+        if (defined('CHRONICLES_WAR') && CHRONICLES_WAR) return $a - $b;
         return ($a - $b + ((2 * MAP_SIZE + 1 + MAP_SIZE))) % (2 * MAP_SIZE + 1) - MAP_SIZE;
     }
 
@@ -3716,6 +3728,7 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
 
     public static function getEmbassyMembersCount($lvl)
     {
+        if (defined('CHRONICLES_WAR') && CHRONICLES_WAR) return $lvl < 3 ? 0 : 3;
         return $lvl < 3 ? 0 : $lvl * 3;
     }
 

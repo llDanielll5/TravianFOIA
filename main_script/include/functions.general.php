@@ -813,7 +813,7 @@ function array_filter_units($row)
 function is_new_gpack()
 {
     global $globalConfig;
-    return $globalConfig['staticParameters']['gpacks']['list'][get_gpack_version()]['isNew'];
+    return !empty($globalConfig['staticParameters']['gpacks']['list'][get_gpack_version()]['isNew']);
 }
 
 function game_progress()

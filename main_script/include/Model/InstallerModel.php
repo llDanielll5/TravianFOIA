@@ -385,10 +385,11 @@ class InstallerModel
                         $min,
                         miliseconds(),
                     ]);
-                $queryBatchUnits[] = "({$id}, 4)";
+                [$rats, $spiders, $snakes] = $values['nature'] ?? [0, 0, 0];
+                $queryBatchUnits[] = "({$id}, 4, $rats, $spiders, $snakes)";
             }
             if ($oasisId >= $oh2) {
-                $db->query("INSERT INTO units (kid, race) VALUES " . implode(",", $queryBatchUnits));
+                $db->query("INSERT INTO units (kid, race, u1, u2, u3) VALUES " . implode(",", $queryBatchUnits));
                 $db->query("INSERT INTO odata (`kid`, `type`, `wood`, `iron`, `clay`, `crop`, `lastmupdate`) VALUES " . implode(",",
                         $queryBatchOases));
                 $queryBatchOases = $queryBatchUnits = [];
@@ -400,7 +401,7 @@ class InstallerModel
                     $queryBatch));
         }
         if (sizeof($queryBatchUnits)) {
-            $db->query("INSERT INTO units (kid, race) VALUES " . implode(",", $queryBatchUnits));
+            $db->query("INSERT INTO units (kid, race, u1, u2, u3) VALUES " . implode(",", $queryBatchUnits));
         }
         if (sizeof($queryBatchOases)) {
             $db->query("INSERT INTO odata (`kid`, `type`, `wood`, `iron`, `clay`, `crop`, `lastmupdate`) VALUES " . implode(",",
@@ -519,6 +520,10 @@ class InstallerModel
     {
         $crops = json_decode(file_get_contents(INCLUDE_PATH . '/schema/crops.json'), true);
         foreach ($crops as $crop) {
+            if (defined('CHRONICLES_WAR') && CHRONICLES_WAR &&
+                max(abs($crop['coordinates']['x']), abs($crop['coordinates']['y'])) > MAP_SIZE) {
+                continue;
+            }
             $kid = Formulas::xy2kid($crop['coordinates']['x'], $crop['coordinates']['y']);
             $this->crops[$kid] = $crop;
         }
@@ -568,7 +573,8 @@ class InstallerModel
 
     public function createRestOfTheMap()
     {
-        $this->createVulcanoArea();
+        $chronicles = defined('CHRONICLES_WAR') && CHRONICLES_WAR;
+        if (!$chronicles) $this->createVulcanoArea();
         $max = (2 * MAP_SIZE + 1) * (2 * MAP_SIZE + 1);
         for ($id = 1; $id <= $max; ++$id) {
             $rand = mt_rand(1, 8);
@@ -585,6 +591,55 @@ class InstallerModel
                 }
             }
         }
+        if ($chronicles) {
+            foreach ([0 => 1, 1 => 3] as $x => $fieldType) {
+                $kid = Formulas::xy2kid($x, 0);
+                $this->map[$kid]['fieldtype'] = $fieldType;
+                $this->map[$kid]['oasistype'] = 0;
+                $this->map[$kid]['landscape'] = 0;
+                $this->map[$kid]['map'] = $this->explodeParams('||=||');
+            }
+        }
+        if (OasesModel::usesChroniclesNature()) $this->populateChroniclesOases();
+    }
+
+    private function populateChroniclesOases(): void
+    {
+        $quadrants = array_fill(0, 4, []);
+        foreach ($this->map as $id => $tile) {
+            if (max(abs($tile['x']), abs($tile['y'])) <= 4) continue;
+            $quadrant = ($tile['x'] < 0 ? 1 : 0) + ($tile['y'] < 0 ? 2 : 0);
+            $quadrants[$quadrant][] = $id;
+        }
+
+        foreach ($quadrants as $tiles) {
+            $oasisCount = 0;
+            $candidates = [];
+            foreach ($tiles as $id) {
+                $tile = $this->map[$id];
+                if ($tile['oasistype']) {
+                    ++$oasisCount;
+                } elseif (!$tile['fieldtype'] && !$tile['landscape']) {
+                    $candidates[] = $id;
+                }
+            }
+            $missing = max(0, (int)ceil(count($tiles) * 0.15) - $oasisCount);
+            if ($missing > count($candidates)) {
+                throw new \RuntimeException('Terreno insuficiente para os oásis de Crônicas de Guerra.');
+            }
+            shuffle($candidates);
+            $types = [2, 6, 10, 14];
+            foreach (array_slice($candidates, 0, $missing) as $index => $id) {
+                $this->map[$id]['oasistype'] = $types[$index % count($types)];
+            }
+        }
+
+        foreach ($this->map as &$tile) {
+            if ($tile['oasistype']) {
+                $tile['nature'] = [mt_rand(1, 2), mt_rand(1, 2), mt_rand(0, 1)];
+            }
+        }
+        unset($tile);
     }
 
     public function createVulcanoArea()
@@ -1135,8 +1190,13 @@ class InstallerModel
         //best: 8000
         $maxTries = 800;//increase this for more capacity.
         $found = FALSE;
-        while (!$found && $maxTries) {
+        while (!$found && $maxTries > 0) {
             $row = $this->map[$this->getRandId()];
+            if (defined('CHRONICLES_WAR') && CHRONICLES_WAR &&
+                ($row['x'] + $xCount - 1 > MAP_SIZE || $row['y'] - $yCount + 1 < -MAP_SIZE)) {
+                --$maxTries;
+                continue;
+            }
             if (!$this->hasValidProperties($row['id'], $maxTries)) {
                 --$maxTries;
                 continue;

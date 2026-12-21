@@ -1,14 +1,20 @@
+<?php
+$buildingId = $vars['building']['gid'];
+$tribe = (int) \Core\Session::getInstance()->getRace();
+$art = \Game\Buildings\NatarianBuildingArt::url($tribe, $buildingId, 'big');
+$icon = \Game\Buildings\NatarianBuildingArt::url($tribe, $buildingId, 'icon');
+?>
 <div class="cf">
     <p>
         <a class="manualBack arrow back" href="manual.php"><?=T("Manual", "toOverview");?></a>
     </p>
 
     <h1 class="titleInHeader"><img class="gebIcon g<?=$vars['building']['gid'];?>Icon"
-                                   src="img/x.gif"
+                                   src="<?= $icon ?? 'img/x.gif'; ?>"<?= $icon ? ' style="background:none"' : ''; ?>
                                    alt="<?=T("Buildings", $vars['building']['gid'] . ".title");?>"> <?=T("Buildings", $vars['building']['gid'] . ".title");?>
     </h1>
-    <img class="building big black g<?=$vars['building']['gid'];?>" src="img/x.gif"
-         alt="Woodcutter" title="<?=T("Buildings", $vars['building']['gid'] . ".title");?>"/>
+    <img class="building big black g<?=$buildingId;?>" src="<?= $art ?? 'img/x.gif'; ?>"<?= $art ? ' style="background:none;object-fit:contain"' : ''; ?>
+         alt="<?=T("Buildings", $buildingId . ".title");?>" title="<?=T("Buildings", $buildingId . ".title");?>"/>
     <p class="description">
         <?=T("Buildings", $vars['building']['gid']. ".desc");?></p>
     <p class="costsHeader">

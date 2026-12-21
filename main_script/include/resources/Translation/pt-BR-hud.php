@@ -279,7 +279,7 @@ return [
             'wwPlansWillBeReleasedIn' => 'Os planos da Maravilha do Mundo serão liberados em %s.',
             'youCanBuildWWIn' => 'Você poderá construir a Maravilha do Mundo em %s.',
             'MedalsWillBeGivenIn' => 'As medalhas serão entregues em %s.',
-            'AutoFinishTime' => 'Os natários encerrarão o mundo em %s.',
+            'AutoFinishTime' => 'Os Natarianos encerrarão o mundo em %s.',
             'CatapultAvailableIn' => 'As catapultas estarão disponíveis em %s.',
             'PlusWillBeFinished' => 'Sua conta Plus termina em %s.',
             'Boost1WillBeFinished' => 'O bônus de produção de madeira termina em %s.',

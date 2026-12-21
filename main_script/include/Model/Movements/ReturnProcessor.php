@@ -13,10 +13,11 @@ class ReturnProcessor
         $row['start_time_seconds'] = ceil($row['start_time'] / 1000);
         $row['end_time_seconds'] = ceil($row['end_time'] / 1000);
 
-        if ($row['race'] == 5) {
+        $db = DB::getInstance();
+        if ($row['race'] == 5 && (!(defined('CHRONICLES_WAR') && CHRONICLES_WAR)
+            || !$db->fetchScalar('SELECT 1 FROM vdata v JOIN units u ON v.kid=u.kid WHERE v.owner>2 AND u.race=5 AND v.kid=' . (int)$row['to_kid']))) {
             return;
         } else {
-            $db = DB::getInstance();
             $modify = [];
             for ($i = 1; $i <= 11; ++$i) {
                 if ($row['u' . $i] < 0) {

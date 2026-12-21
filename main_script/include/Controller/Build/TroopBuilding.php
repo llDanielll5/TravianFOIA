@@ -11,6 +11,7 @@ use Core\Helper\WebService;
 use Core\Session;
 use Core\Village;
 use Game\AllianceBonus\AllianceBonus;
+use Game\ChroniclesNatarUnits;
 use Game\ExtraModules;
 use Game\Formulas;
 use Game\GoldHelper;
@@ -80,6 +81,10 @@ class TroopBuilding extends AnyCtrl
         $troopsCanTrain = $this->_getTroopBuildingTroops();
         foreach ($troopsCanTrain as $k => $tid) {
             $troopsCanTrain[$k] = $tid = unitIdToNr($tid);
+            if ($this->isChroniclesTrainingLocked($tid, $technology)) {
+                unset($troopsCanTrain[$k]);
+                continue;
+            }
             if ($tid == 1 || $tid == 10 || $tid == 99) {
                 continue;
             }
@@ -147,6 +152,10 @@ class TroopBuilding extends AnyCtrl
         $troopsCanTrain = $this->_getTroopBuildingTroops();
         foreach ($troopsCanTrain as $k => &$tid) {
             $troopsCanTrain[$k] = $tid = unitIdToNr($tid);
+            if ($this->isChroniclesTrainingLocked($tid, $technology)) {
+                unset($troopsCanTrain[$k]);
+                continue;
+            }
             if ($tid == 1 || $tid == 10 || $tid == 99) {
                 continue;
             }
@@ -175,7 +184,8 @@ class TroopBuilding extends AnyCtrl
                     if ($this->building_id == 19 && $num >= 2) {
                         $quest->setQuestBitwise('battle', 5, 1);
                     }
-                    $cost = Formulas::uTrainingCost(nrToUnitId($u, Session::getInstance()->getRace()), $great);
+                    $cost = Formulas::uTrainingCost(nrToUnitId($u, Session::getInstance()->getRace()), $great,
+                        Session::getInstance()->getPlayerId());
                     foreach ($cost as &$v) {
                         $v *= $num;
                     }
@@ -196,7 +206,21 @@ class TroopBuilding extends AnyCtrl
 
     public function _getTroopBuildingTroops()
     {
+        if ($this->session->getRace() == 5 && ChroniclesNatarUnits::forPlayer(41, $this->session->getPlayerId())) {
+            return ChroniclesNatarUnits::trainingUnits($this->building_id);
+        }
         return self::_getTroopBuildingTroopsStatic(Session::getInstance()->getRace(), $this->building_id);
+    }
+
+    private function isChroniclesTrainingLocked($nr, array $technology): bool
+    {
+        $unitId = nrToUnitId($nr, $this->session->getRace());
+        if (!ChroniclesNatarUnits::forPlayer($unitId, $this->session->getPlayerId())) return false;
+
+        $village = Village::getInstance();
+        $missing = ChroniclesNatarUnits::trainingRequirements($unitId, $this->building_id, $this->building_level,
+            static function ($gid) use ($village) { return max($village->getTypeLevel($gid) ?: [0]); });
+        return $missing !== [] || ($nr > 1 && $nr < 10 && empty($technology['u' . $nr]));
     }
 
     public static function _getTroopBuildingTroopsStatic($race, $building_id)
@@ -345,7 +369,8 @@ class TroopBuilding extends AnyCtrl
             $this->hero_percents,
             $this->art_eff,
             $percent,
-            $this->alliance_bonus);
+            $this->alliance_bonus,
+            Session::getInstance()->getPlayerId());
         return $time;
     }
 
@@ -367,13 +392,15 @@ class TroopBuilding extends AnyCtrl
             36 => 'maxTraps_medium',
             25 => 'clock_medium',
             26 => 'clock_medium',
+            44 => 'clock_medium',
         ][$this->building_id];
 
         $view->vars['unitId'] = nrToUnitId($nr, Session::getInstance()->getRace());
-        $view->vars['cost'] = Formulas::uTrainingCost($view->vars['unitId'], $this->building_id == 30 || $this->building_id == 29);
+        $view->vars['cost'] = Formulas::uTrainingCost($view->vars['unitId'],
+            $this->building_id == 30 || $this->building_id == 29, Session::getInstance()->getPlayerId());
         $view->vars['upkeep'] = Formulas::uUpkeep($view->vars['unitId'], Village::getInstance()->getHorseDrinkingPoolLvl());
-        $view->vars['max'] = $training->getMaxUnitByNr($nr, $this->building_id == 30 || $this->building_id == 29);
         $view->vars['duration'] = secondsToString($this->_getTroopTrainingTime($view->vars['unitId']), true);
+        $view->vars['max'] = $training->getMaxUnitByNr($nr, $this->building_id == 30 || $this->building_id == 29);
         $view->vars['npc'] = $helper->getExchangeResourcesButtonByNr($nr, $this->building_id == 30 || $this->building_id == 29);
         $view->vars['none_status'] = '';
         if (!$view->vars['max']) {

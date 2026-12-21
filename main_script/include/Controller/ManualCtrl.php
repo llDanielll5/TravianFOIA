@@ -1,6 +1,7 @@
 <?php
 namespace Controller;
 use Core\Config;
+use Game\ChroniclesNatarUnits;
 use Game\Formulas;
 use Core\Locale;
 use resources\View\PHPBatchView;
@@ -41,16 +42,27 @@ if($settings['type'] == 1) {
 	$u = $settings['u'];
 	$race = unitIdToTribe($u);
 	$meta = Formulas::$data['units'][$race - 1][unitIdToNr($u) - 1];
+    $profile = ChroniclesNatarUnits::forWorld($u);
 	$preRequests = T("Manual", "None");
-	if(isset($meta['breq'])) {
+    $requirements = $profile ? ChroniclesNatarUnits::requirements($u) : ($meta['breq'] ?? []);
+	if ($requirements) {
 		$preRequests = '';
-		foreach($meta['breq'] as $gid => $level) {
+		foreach($requirements as $gid => $level) {
 			if(!empty($preRequests)) {
 				$preRequests .= ',';
 			}
 			$preRequests .= '<a href="manual.php?typ=4&gid='.$gid.'"> '.T("Buildings", $gid.".title").'</a> '.T("Buildings", "level").' '.$level;
 		}
 	}
+    $expansionLevel = $profile ? ChroniclesNatarUnits::minimumExpansionLevel($u) : 0;
+    if ($expansionLevel > 0) {
+        $buildings = [];
+        foreach ([25, 26] as $buildingId) {
+            $buildings[] = '<a href="manual.php?typ=4&gid=' . $buildingId . '">' . T('Buildings', $buildingId . '.title') . '</a>';
+        }
+        $expansion = implode(' / ', $buildings) . ' ' . T('Buildings', 'level') . ' ' . $expansionLevel;
+        $preRequests = $requirements ? $preRequests . ', ' . $expansion : $expansion;
+    }
 	$answerId = 0;
 	switch($race) {
 		case 1:
@@ -72,10 +84,11 @@ if($settings['type'] == 1) {
 	$_template->display([
 		"unit"                  => [
 			"race"         => $race, "id" => $u, "attack_power" => $meta['off'],
+            "playableNatar" => $profile !== null,
 			"def_inf"      => $meta['def_i'], "def_cav" => $meta['def_c'],
-			"carry"        => $meta['cap'],
-			"trainingTime" => Formulas::uTrainingTime($u, 1, 0),
-			"cost"         => $meta['cost'],
+			"carry"        => $profile['carry'] ?? $meta['cap'],
+			"trainingTime" => Formulas::uTrainingTime($u, 1, 0, [0, 0], 1, 0, 1, 0, true),
+			"cost"         => $profile['cost'] ?? $meta['cost'],
 			"cu"         => $meta['cu'],
 			"speed"        => Formulas::uSpeed($u),
 			"answerId"     => $answerId,
@@ -142,7 +155,7 @@ if($settings['type'] == 1) {
 			19 => 77, 20 => 183, 21 => 186, 22 => 75, 29 => 178, 30 => 179,
 			31 => 85, 32 => 86, 33 => 87, 36 => 185, 37 => 180,
 		];
-		$answerId = $answerId[$settings['gid']];
+		$answerId = $answerIDs[$settings['gid']] ?? 0;
 	}
 	$_template->display([
 		"building"              => [

@@ -73,13 +73,16 @@
 
 	<?php
 	$i = 1;
+    $artTribe = (int) \Core\Session::getInstance()->getRace();
 	foreach($buildings as $type => $gid) {
 		echo '<ul class="buildings'.$i.' hide">';
 		foreach($gid as $g) {
 			$btitle = T("Buildings", $g.".title");
+            $icon = \Game\Buildings\NatarianBuildingArt::url($artTribe, $g, 'icon') ?? 'img/x.gif';
+            $iconStyle = $icon === 'img/x.gif' ? '' : ' style="background:none"';
 			echo <<<HTML
 <li>
-            <img src="img/x.gif" class="gebIcon g{$g}Icon" />
+            <img src="{$icon}" class="gebIcon g{$g}Icon"{$iconStyle} />
             <a href="manual.php?typ=4&amp;gid={$g}">{$btitle}</a></li>
         <li>
 HTML;

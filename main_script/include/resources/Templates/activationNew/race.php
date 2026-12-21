@@ -53,6 +53,20 @@
                         <?php endforeach;?>
                     </ul>
                 </div>
+                <?php if (in_array(5, $vars['tribes'], true)): ?>
+                    <input type="radio" name="vid" value="5" id="tribe5" />
+                    <label class="selector" for="tribe5" aria-label="<?= htmlspecialchars(T('Global', 'races.5'), ENT_QUOTES, 'UTF-8'); ?>">
+                        <img src="img/chronicles/natars/41.png" alt="" width="42" height="54" style="object-fit:contain;">
+                    </label>
+                    <div class="tribeDescription">
+                        <h2><?= T('Global', 'races.5'); ?></h2>
+                        <ul>
+                            <?php foreach (T('ActivationNew', 'race5_attributes') as $text): ?>
+                                <li><?= $text; ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
                 <?php if(in_array(6, $vars['tribes'])):?>
                     <input type="radio" name="vid" value="6" id="tribe6" />
                     <label class="selector" for="tribe6" data-text="<?=T("ActivationNew", "New");?>"></label>
